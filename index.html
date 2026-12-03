@@ -8,115 +8,111 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Public+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 사내 관제실 — 차분하고 정확한 업무용 톤
-   IDEA: 선박 브리지의 통합 관제 콘솔 — 각 대시보드는 하나의 계기판
-   PICTURE: 상단 KPI 콘솔 + 대시보드 상태 패널(세션 모니터링)
-   COLOUR and TYPE: 흑/백/회색 바탕, 차트는 파스텔 블루·그린 / Fraunces 제목 + Public Sans·Noto Sans KR 본문
-   LAYOUT: 12열 카드 그리드, 600px 이하 1열 스택 */
-:root{--bg:#f4f4f5;--card:#fff;--ink:#111113;--mut:#6b6b73;--line:#e2e2e6;--soft:#f0f0f2;--blue:#9cc3e6;--blue2:#5f9bd1;--green:#a8dcc0;--green2:#5fb58a;--warn:#e7c27d;--shadow:0 1px 2px rgba(0,0,0,.05)}
-:root[data-theme=dark]{--bg:#0e0e10;--card:#18181b;--ink:#f1f1f3;--mut:#9a9aa3;--line:#2a2a2f;--soft:#202024;--blue:#8fb8de;--blue2:#7fb0e0;--green:#9bd3b4;--green2:#7cc79f;--shadow:none}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0e10;--card:#18181b;--ink:#f1f1f3;--mut:#9a9aa3;--line:#2a2a2f;--soft:#202024;--blue:#8fb8de;--blue2:#7fb0e0;--green:#9bd3b4;--green2:#7cc79f;--shadow:none}}
-:root{--font-sans:"Public Sans","Noto Sans KR",system-ui,sans-serif;--font-mono:"JetBrains Mono",monospace;--font-serif:Fraunces,serif;--page:var(--bg);--panel:var(--card);--line-strong:var(--line);--radius:14px;--ink-soft:var(--mut);--muted:var(--mut);--cat-power:var(--blue2);--warn:#c98a2b}
-.menu-divider{height:1px;background:var(--line);margin:6px 4px}
+/* VOICE: 사내 관제 콘솔 — 차분하고 정확한 업무용 톤
+   IDEA: 좌측 세션 카드(계기판) → 우측 상세 패널(차트) 연동
+   PICTURE: 가로(PC): 2분할 패널 / 세로(모바일·태블릿): 카드 → 상세 순 스택
+   COLOUR and TYPE: 흑/백/회색 + 파스텔 블루·그린 / Fraunces + Public Sans·Noto Sans KR + JetBrains Mono
+   LAYOUT: ≥1100px 가로 모드 2분할(독립 스크롤), 그 이하 세로 1열 */
+:root{--bg:#f4f4f5;--card:#fff;--ink:#111113;--mut:#6b6b73;--line:#e2e2e6;--soft:#f0f0f2;--blue:#9cc3e6;--blue2:#5f9bd1;--green:#a8dcc0;--green2:#5fb58a;--warn:#d9a94e;--neg:#d98c8c;--shadow:0 1px 2px rgba(0,0,0,.05)}
+:root[data-theme=dark]{--bg:#0e0e10;--card:#18181b;--ink:#f1f1f3;--mut:#9a9aa3;--line:#2a2a2f;--soft:#202024;--blue:#8fb8de;--blue2:#7fb0e0;--green:#9bd3b4;--green2:#7cc79f;--neg:#d99a9a;--shadow:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0e10;--card:#18181b;--ink:#f1f1f3;--mut:#9a9aa3;--line:#2a2a2f;--soft:#202024;--blue:#8fb8de;--blue2:#7fb0e0;--green:#9bd3b4;--green2:#7cc79f;--neg:#d99a9a;--shadow:none}}
+:root{--font-sans:"Public Sans","Noto Sans KR",system-ui,sans-serif;--font-mono:"JetBrains Mono",monospace;--font-serif:Fraunces,serif;--page:var(--bg);--panel:var(--card);--line-strong:var(--line);--radius:14px;--ink-soft:var(--mut);--muted:var(--mut);--cat-power:var(--blue2)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Public Sans","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--font-sans);overflow-x:clip}
 a{color:inherit}
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.logo{font:600 20px/1 Fraunces,serif;letter-spacing:.2px}
-.logo small{font:500 12px "Noto Sans KR";color:var(--mut);margin-left:8px}
+header{position:sticky;top:0;z-index:20;height:58px;display:flex;align-items:center;gap:10px;padding:0 max(2vw,14px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{font:600 19px/1 Fraunces,serif}.logo small{font:500 12px "Noto Sans KR";color:var(--mut);margin-left:8px}
 .sp{flex:1}
-.btn{height:40px;min-width:40px;padding:0 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer;font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px}
-.btn:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
-nav.menu{position:fixed;top:64px;right:max(4vw,16px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:none;min-width:200px;box-shadow:0 8px 30px rgba(0,0,0,.15)}
-nav.menu.on{display:block}
-nav.menu a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;font-size:14px}
-nav.menu a:hover{background:var(--soft)}
-main{max-width:1280px;margin:0 auto;padding:20px max(4vw,16px) 40px}
-.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px;margin:8px 0 18px}
-h1{font:600 clamp(26px,3.4vw,38px)/1.1 Fraunces,"Noto Sans KR",serif;margin:0;text-wrap:balance}
-.sub{color:var(--mut);font-size:13px}
-.tag{display:inline-block;font:500 11px "JetBrains Mono",monospace;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut);border:1px solid var(--line)}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
-.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
-h2{font:700 16px/1.3 "Noto Sans KR",sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:8px}
-h2 .ic{width:18px;height:18px;flex:none;color:var(--mut)}
-.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
-.hd a.more{font-size:12px;color:var(--mut);text-decoration:none;white-space:nowrap;border:1px solid var(--line);padding:4px 10px;border-radius:99px}
-.hd a.more:hover{color:var(--ink)}
-.kpi .v{font:700 clamp(24px,2.6vw,32px)/1.1 "Public Sans",sans-serif;font-variant-numeric:tabular-nums}
-.kpi .l{color:var(--mut);font-size:13px}
-.kpi .d{font-size:12px;margin-top:6px;color:var(--green2)}
-.kpi .d.n{color:var(--mut)}
-.fig{position:relative;height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin-top:8px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-/* 세션 모니터링 */
-.mon{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.ses{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft);display:flex;flex-direction:column;gap:6px}
-.ses .t{font-weight:700;font-size:14px}
-.ses .k{font:500 11px "JetBrains Mono",monospace;color:var(--mut);overflow-wrap:anywhere}
-.ses .row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
-.dot{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
-.dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green2)}
-.dot.w::before{background:var(--warn)}.dot.o::before{background:var(--mut)}
-.ses a.go{margin-top:auto;font-size:12px;text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;text-align:center}
-.ses a.go:hover{border-color:var(--ink)}
-.ses a.go.dis{pointer-events:none;color:var(--mut);border-style:dashed}
-.ses .lk{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.ses .lk a.go{margin-top:0;padding:8px 6px}
-.ses a.go.cl{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.ses a.go.cl.dis{background:var(--card);color:var(--mut);border-color:var(--line)}
-/* 신조 타임라인 */
-.tl{list-style:none;margin:0;padding:0;position:relative}
-.tl li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;padding:8px 0;align-items:start;position:relative}
-.tl li::before{content:"";position:absolute;left:10px;top:26px;bottom:-8px;width:2px;background:var(--line)}
-.tl li:last-child::before{display:none}
-.tl b.m{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:block}
-.tl li.done b.m{background:var(--green);border-color:var(--green2)}
-.tl li.now b.m{background:var(--blue);border-color:var(--blue2)}
-.tl .dt{font:500 12px "JetBrains Mono",monospace;color:var(--mut);white-space:nowrap}
-.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
-.bar>span{display:block;height:100%;background:var(--blue)}
-/* 경쟁사 */
-.hb{display:grid;grid-template-columns:minmax(0,9em) 1fr 3.5em;gap:10px;align-items:center;font-size:13px;margin:7px 0}
-.hb .tr{height:14px;border-radius:4px;background:var(--soft);overflow:hidden;display:flex}
-.hb .tr span{height:100%}
-.hb .n{text-align:right;font-variant-numeric:tabular-nums}
-/* 뉴스 */
-.news{list-style:none;margin:0;padding:0}
-.news li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
-.news li:first-child{border-top:0}
-.news .c{grid-row:span 2}
-.news .h{font-weight:600;font-size:14px}
-.news .s{font-size:12px;color:var(--mut)}
-/* 조직도 */
+.mode{font:500 11px var(--font-mono);color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+.btn{height:38px;min-width:38px;padding:0 11px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer;font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn:focus-visible,.ses:focus-visible,.tab:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+nav.menu{position:fixed;top:62px;right:max(2vw,14px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:none;min-width:210px;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+nav.menu.on{display:block}nav.menu a{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;font-size:14px}nav.menu a:hover{background:var(--soft)}
+.menu-divider{height:1px;background:var(--line);margin:6px 4px}
+/* 레이아웃 */
+.app{display:grid;grid-template-columns:1fr;gap:14px;padding:14px max(2vw,14px) 30px;max-width:1720px;margin:0 auto}
+.pane{display:flex;flex-direction:column;gap:14px}
+@media(min-width:1100px) and (orientation:landscape){
+ .app{grid-template-columns:minmax(0,5fr) minmax(0,7fr);height:calc(100vh - 58px);padding-bottom:14px}
+ .pane{overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin}
+ .back{display:none!important}
+}
+h1{font:600 clamp(22px,2.2vw,30px)/1.15 Fraunces,"Noto Sans KR",serif;margin:0;text-wrap:balance}
+.sub{color:var(--mut);font-size:12.5px}
+.tag{display:inline-block;font:500 11px var(--font-mono);padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{padding:12px 14px}.kpi .l{color:var(--mut);font-size:12px}.kpi .v{font:700 clamp(20px,1.9vw,26px)/1.15 "Public Sans";font-variant-numeric:tabular-nums}.kpi .d{font-size:11.5px;color:var(--mut);margin-top:2px}
+.dn{color:var(--neg)!important}.up{color:var(--green2)!important}
+/* 세션 카드 */
+.mon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ses{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:var(--card);display:flex;flex-direction:column;gap:7px;cursor:pointer;transition:border-color .15s,transform .15s;box-shadow:var(--shadow)}
+.ses:hover{border-color:var(--ink)}
+.ses.act{border-color:var(--blue2);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue2) 30%,transparent)}
+.ses .row{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut)}
+.ses .cat{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
+.ses .cat::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green2)}
+.ses .t{font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ses .t .go{font-size:11px;color:var(--mut);font-weight:500;white-space:nowrap}
+.ses .big{font:700 20px/1.1 "Public Sans";font-variant-numeric:tabular-nums}
+.ses .big small{font-size:11.5px;font-weight:500;color:var(--mut);margin-left:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:12px}
+.kv dt{color:var(--mut);white-space:nowrap}.kv dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.spark{height:30px;width:100%;display:block}
+.sm{font-size:11.5px;color:var(--mut);line-height:1.45}
+.lk{margin-top:auto;display:flex;gap:6px;justify-content:flex-end;padding-top:2px}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:99px;border:1px solid var(--line);background:var(--card);font:500 10.5px var(--font-mono);text-decoration:none;white-space:nowrap}
+.chip:hover{border-color:var(--ink)}.chip.dk{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* 상세 섹션 */
+.sec{scroll-margin-top:70px;transition:box-shadow .3s}
+.sec.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue2) 45%,transparent)}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+h2{font:700 15.5px/1.3 "Noto Sans KR";margin:0}
+.hd .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fig{position:relative;height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tabs{display:flex;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px;width:max-content;max-width:100%;overflow-x:auto}
+.tab{border:0;background:none;color:var(--mut);font:inherit;font-size:12px;padding:4px 10px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:var(--shadow)}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px}
+.mini div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.mini b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.mini span{font-size:11px;color:var(--mut)}
+.hb{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 3.2em;gap:8px;align-items:center;font-size:12.5px;margin:6px 0}
+.hb .tr{height:12px;background:var(--soft);display:flex;border-radius:3px;overflow:hidden}.hb .tr span{height:100%}
+.hb .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.grp{font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 2px}
+.split{display:flex;height:24px;border-radius:6px;overflow:hidden;font-size:11px;font-weight:600;color:#1d2a33}
+.split span{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}.bar>span{display:block;height:100%;background:var(--blue)}
+.pr{display:grid;grid-template-columns:4.8em 1fr 3em;gap:8px;align-items:center;font-size:12px;margin:6px 0}.pr b{text-align:right}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:18px 1fr auto;gap:10px;padding:5px 0;align-items:center;position:relative;font-size:13px}
+.tl li::before{content:"";position:absolute;left:8px;top:22px;bottom:-6px;width:2px;background:var(--line)}.tl li:last-child::before{display:none}
+.tl b.m{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:block}
+.tl li.done b.m{background:var(--green);border-color:var(--green2)}.tl li.now b.m{background:var(--blue);border-color:var(--blue2)}
+.tl .dt{font:500 11.5px var(--font-mono);color:var(--mut);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:11.5px;border-bottom:1px solid var(--line);padding:6px}
+td{padding:6px;border-bottom:1px solid var(--line)}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .org{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.oc{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--soft)}
-.oc .nm{font-weight:700}
-.tree{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px;font-size:11px}
-.tree .nd{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 8px}
-.tree .rw{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
-.tree .ln{width:1px;height:10px;background:var(--line)}
-/* 회사소개서 */
-.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.doc{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;background:var(--soft)}
-.doc:hover{border-color:var(--ink)}
-.doc .ft{width:42px;height:52px;flex:none;border-radius:6px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font:500 10px "JetBrains Mono",monospace;color:var(--mut)}
-.doc .t{font-weight:600;font-size:13px;line-height:1.4}
-.doc .s{font-size:11px;color:var(--mut)}
-sup a{text-decoration:none;color:var(--blue2);font-size:10px;margin-left:2px}
-.fn{font-size:12px;color:var(--mut);margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
-.fn ol{padding-left:18px;margin:6px 0}
-.fn a{color:var(--blue2);overflow-wrap:anywhere}
+.oc{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft)}.oc .nm{font-weight:700;margin-bottom:6px}
 .note{font-size:11px;color:var(--mut);margin-top:8px}
-#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;max-width:260px;opacity:0;transition:opacity .12s}
-#tip.on{opacity:1}
+sup a{text-decoration:none;color:var(--blue2);font-size:10px;margin-left:2px}
+.back{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mut);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+details.fn{font-size:12px;color:var(--mut)}
+details.fn summary{cursor:pointer;font-weight:700;color:var(--ink);list-style:none;display:flex;align-items:center;gap:6px;min-height:30px}
+details.fn summary::-webkit-details-marker{display:none}
+details.fn summary::before{content:"▸";transition:transform .15s}details.fn[open] summary::before{transform:rotate(90deg)}
+details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);overflow-wrap:anywhere}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.45;padding:7px 10px;border-radius:8px;max-width:260px;opacity:0;transition:opacity .12s}#tip.on{opacity:1}
 [data-tip]{cursor:help}
-@media(max-width:1000px){.c3{grid-column:span 6}.c4,.c5,.c7,.c8{grid-column:span 12}.c6{grid-column:span 12}}
-@media(max-width:600px){.c3{grid-column:span 12}.org{grid-template-columns:1fr}.logo small{display:none}.fig{height:200px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#tip{transition:none}}
+@media(max-width:1099px){.mon{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.org{grid-template-columns:1fr}}
+@media(max-width:560px){.mon{grid-template-columns:1fr}.logo small,.mode{display:none}.fig{height:200px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ses,.sec,#tip{transition:none}}
 </style>
 <link rel="stylesheet" href="auth-gate.css">
 </head>
@@ -153,173 +149,208 @@ sup a{text-decoration:none;color:var(--blue2);font-size:10px;margin-left:2px}
 <header>
   <div class="logo">MEGALINE<small>통합 관제 대시보드</small></div>
   <div class="sp"></div>
-  <button class="btn" id="theme" aria-label="라이트/다크 전환"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="tl">다크</span></button>
+  <span class="mode" id="mode"></span>
+  <button class="btn" id="theme" aria-label="라이트/다크 전환"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="themeLabel">다크</span></button>
   <button class="btn" id="hamb" aria-label="메뉴" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
-<nav class="menu" id="menuPanel" role="menu">
-  <a href="#mon">세션 모니터링</a><a href="#rev">매출(용선료) 현황</a><a href="#nb">신조 현황</a><a href="#comp">경쟁사 현황</a><a href="#map">프로젝트 맵</a><a href="#news">시장 보고서·뉴스</a><a href="#org">관련사 조직도</a><a href="#intro">회사 소개서</a>
-</nav>
+<nav class="menu" id="menuPanel" role="menu"></nav>
 
-<main>
-  <div class="hero">
-    <h1>메가라인 전 프로젝트 현황 한눈에 보기</h1>
-    <span class="tag">v0.3 · 2026-12-03</span>
-  </div>
-  <p class="sub" style="margin-top:-8px">결과물·Claude 링크와 회사소개서는 실제 연결됨. 요약 차트·KPI 수치는 데이터 연동 전 샘플임.</p>
-
-  <!-- KPI -->
-  <section class="grid" style="margin:16px 0">
-    <div class="card kpi c3" data-tip="연간 용선료 청구 현황 시트 연동 예정 (megaline-report-freight)"><div class="l">2026 용선료 누계</div><div class="v" id="kRev">—</div><div class="d">▲ 전년 대비 +8.4% (샘플)</div></div>
-    <div class="card kpi c3" data-tip="NB25K 신조 공정 진행률"><div class="l">신조 공정률 · NB25K</div><div class="v">62%</div><div class="d n">다음 마일스톤: 진수 (샘플)</div></div>
-    <div class="card kpi c3" data-tip="HTV Intelligence 대시보드 연동 — 자사선 제외"><div class="l">추적 경쟁사 선대</div><div class="v">74척</div><div class="d n">Semi-Sub + Deck Carrier (샘플)</div></div>
-    <div class="card kpi c3" data-tip="Global Heavy-Lift Project Map 데이터셋"><div class="l">모니터링 프로젝트</div><div class="v">42건</div><div class="d n">오일가스 · 풍력 · 발전<sup><a href="#n6">6</a></sup></div></div>
-  </section>
-
-  <!-- 세션 모니터링 -->
-  <section class="card" id="mon" style="margin-bottom:14px">
-    <div class="hd"><div><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Megaline 프로젝트 세션 모니터링</h2><div class="sub">각 카드에서 결과물 사이트와 해당 Claude 프로젝트·채팅으로 바로 이동</div></div><span class="tag" id="cnt"></span></div>
+<div class="app">
+  <div class="pane" id="left">
+    <div>
+      <h1>메가라인 전 프로젝트 현황</h1>
+      <div class="sub">v0.5 · 2026-12-03 확인 · 카드를 누르면 상세 차트로 이동</div>
+    </div>
+    <div class="kpis">
+      <div class="card kpi" data-tip="1~11월 메가라인 청구 합계 (한화오션+삼성중공업)"><div class="l">2026 용선료 청구</div><div class="v">245.0억</div><div class="d dn">전년 동기 273.4억 대비 −10.4%<sup><a href="#n1">1</a></sup></div></div>
+      <div class="card kpi" data-tip="경영관리본부 자료 기준, 실적예상 반영"><div class="l">2026E 영업이익</div><div class="v">135.5억</div><div class="d up">영업이익률 49% (25년 38%)<sup><a href="#n1">1</a></sup></div></div>
+      <div class="card kpi" data-tip="조선소 산정, 11.22주 공정표 기준"><div class="l">신조 공정률</div><div class="v">1.8%</div><div class="d">Keel Laying 12.28<sup><a href="#n2">2</a></sup></div></div>
+      <div class="card kpi" data-tip="Semi-Sub 59 + Deck Carrier 99"><div class="l">추적 HTV 선대</div><div class="v">158척</div><div class="d">64개 운항사<sup><a href="#n4">4</a></sup></div></div>
+    </div>
     <div class="mon" id="sessions"></div>
-  </section>
-
-  <section class="grid">
-    <!-- 매출 -->
-    <div class="card c8" id="rev">
-      <div class="hd"><div><h2>매출(용선료) 현황</h2><div class="sub">월별 청구 용선료 · 단위 USD 천</div></div><a class="more" href="https://int-megaline.github.io/report-freight/" target="_blank" rel="noopener">매출 현황 ↗</a></div>
-      <div class="fig"><svg id="line" role="img" aria-label="월별 용선료 라인 차트"></svg></div>
-      <div class="legend"><span><i style="background:var(--blue2)"></i>MEGA TRUST</span><span><i style="background:var(--green2)"></i>MEGA PASSION</span></div>
-      <div class="note">샘플 데이터 — 실제 값은 '연간 용선료 청구 현황' 구글 시트에서 연동 예정</div>
-    </div>
-    <!-- 신조 -->
-    <div class="card c4" id="nb">
-      <div class="hd"><div><h2>신조 현황 · NB25K</h2><div class="sub">25K 신조선 공정 마일스톤</div></div><a class="more" href="https://int-megaline.github.io/NB25K/#overview" target="_blank" rel="noopener">신조 현황 ↗</a></div>
-      <div class="bar" data-tip="전체 공정률 62% (샘플)"><span style="width:62%"></span></div>
-      <ul class="tl" id="tl" style="margin-top:12px"></ul>
-      <div class="note">마일스톤 일자는 샘플임</div>
-    </div>
-
-    <!-- 경쟁사 -->
-    <div class="card c6" id="comp">
-      <div class="hd"><div><h2>경쟁사 현황</h2><div class="sub">주요 HTV 운영사별 보유 선대 (척)</div></div><a class="more" href="https://int-megaline.github.io/report-htv/" target="_blank" rel="noopener">중량물 운반선 현황 ↗</a></div>
-      <div id="hbars"></div>
-      <div class="legend"><span><i style="background:var(--blue)"></i>Semi-Submersible</span><span><i style="background:var(--green)"></i>Deck Carrier</span></div>
-      <div class="note">샘플 수치 — 자사선 제외, 세계 중량물 운반선 현황 데이터 연동 예정<sup><a href="#n5">5</a></sup></div>
-    </div>
-
-    <!-- 프로젝트 맵 -->
-    <div class="card c6" id="map">
-      <div class="hd"><div><h2>프로젝트 맵 현황</h2><div class="sub">권역별 중량물 프로젝트 분포</div></div><a class="more" href="https://int-megaline.github.io/project-map/index.html" target="_blank" rel="noopener">해양 플랜트 지도 ↗</a></div>
-      <div class="fig" style="height:200px"><svg id="world" role="img" aria-label="권역별 프로젝트 분포"></svg></div>
-      <div class="legend"><span><i style="background:var(--blue2)"></i>해양 오일가스</span><span><i style="background:var(--green2)"></i>해양 풍력</span><span><i style="background:var(--mut)"></i>온쇼어 발전</span></div>
-      <div class="note">권역 배분은 샘플임 — 총 42건 데이터셋 연동 예정<sup><a href="#n6">6</a></sup></div>
-    </div>
-
-    <!-- 뉴스 -->
-    <div class="card c7" id="news">
-      <div class="hd"><div><h2>시장 보고서 · 마켓 뉴스</h2><div class="sub">중량물 운반 시장 보고서 하이라이트</div></div><a class="more" href="https://int-megaline.github.io/report-market/" target="_blank" rel="noopener">시장 보고서 ↗</a></div>
-      <ul class="news" id="nl"></ul>
-      <div class="note">헤드라인은 레이아웃용 샘플 문구임 — 시장 보고서 최신 호 자동 반영 예정<sup><a href="#n7">7</a></sup></div>
-    </div>
-
-    <!-- 조직도 -->
-    <div class="card c5" id="org">
-      <div class="hd"><div><h2>관련사 조직도</h2><div class="sub">주요 용선주·고객사 임원/이사회 구조</div></div><a class="more" href="https://int-megaline.github.io/infor-charterer/" target="_blank" rel="noopener">고객사 정보 ↗</a></div>
-      <div class="org" id="orgs"></div>
-      <div class="note">인원수는 샘플 — 조선3사 임원 현황 대시보드 연동 예정</div>
-    </div>
-
-    <!-- 회사소개서 -->
-    <div class="card c12" id="intro">
-      <div class="hd"><div><h2>회사 소개서</h2><div class="sub">Google Drive 원본 바로가기 (권한 있는 계정으로 열람)</div></div></div>
-      <div class="docs" id="docs"></div>
-    </div>
-  </section>
-
-  <div class="fn" id="fn">
-    <b>출처 및 연결 정보</b>
-    <ol>
-      <li id="n1">회사소개서 — Google Drive (jeffrey@megaline-eng.com): <a href="https://drive.google.com/file/d/1L6Tl1cnZ0WOLu55EJvSUgNnxlGmF7Vdr/view" target="_blank" rel="noopener">2026 Megaline Company Introduction (KR)</a></li>
-      <li id="n2">매출 현황 — <a href="https://int-megaline.github.io/report-freight/" target="_blank" rel="noopener">int-megaline.github.io/report-freight/</a></li><li id="n3">신조 현황 (NB25K) — <a href="https://int-megaline.github.io/NB25K/#overview" target="_blank" rel="noopener">int-megaline.github.io/NB25K/#overview</a></li><li id="n4">MEPA 유류 성과금 현황 — <a href="https://int-megaline.github.io/report-foc-mepa" target="_blank" rel="noopener">int-megaline.github.io/report-foc-mepa</a></li><li id="n5">세계 중량물 운반선 현황 — <a href="https://int-megaline.github.io/report-htv/" target="_blank" rel="noopener">int-megaline.github.io/report-htv/</a></li><li id="n6">세계 해양 플랜트 지도 — <a href="https://int-megaline.github.io/project-map/index.html" target="_blank" rel="noopener">int-megaline.github.io/project-map/index.html</a></li><li id="n7">중량물 운반 시장 보고서 — <a href="https://int-megaline.github.io/report-market/" target="_blank" rel="noopener">int-megaline.github.io/report-market/</a></li><li id="n8">고객사 정보 — <a href="https://int-megaline.github.io/infor-charterer/" target="_blank" rel="noopener">int-megaline.github.io/infor-charterer/</a></li><li id="n9">해외 출장 정보 — <a href="https://int-megaline.github.io/infor-bt-itinerary/#flight" target="_blank" rel="noopener">int-megaline.github.io/infor-bt-itinerary/#flight</a></li>
-    </ol>
   </div>
-</main>
+
+  <div class="pane" id="right">
+    <section class="card sec" id="s-rev"></section>
+    <section class="card sec" id="s-nb"></section>
+    <section class="card sec" id="s-fuel"></section>
+    <section class="card sec" id="s-htv"></section>
+    <section class="card sec" id="s-map"></section>
+    <section class="card sec" id="s-mkt"></section>
+    <section class="card sec" id="s-org"></section>
+    <section class="card sec" id="s-trip"></section>
+    <details class="fn card" id="src"><summary>출처 및 연결 정보</summary><ol id="fnl"></ol></details>
+  </div>
+</div>
 <div id="tip" role="tooltip"></div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G='https://int-megaline.github.io/';
+const SHEET='https://docs.google.com/spreadsheets/d/1kVC1hr6Hf81kdIj1rA-iNObXLUYaHfJBLR0wXr8EuE4/edit?gid=0#gid=0';
 
-/* 세션(대시보드) 목록 — url: 결과물 주소 / proj: claude.ai 프로젝트 주소(https://claude.ai/project/...) */
+/* ===== 데이터 (출처: 각 결과물 사이트 · 연간 용선료 청구 현황 시트) ===== */
+const M25=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const TOT25=[30.24,25.74,25.39,26.18,24.73,24.33,23.46,22.21,24.25,22.43,24.47,25.34];
+const TOT26=[21.05,19.32,22.05,23.35,22.68,21.76,23.55,22.96,24.17,20.65,23.52];
+const HW26=[12.14,11.55,11.23,10.60,12.10,11.47,12.21,11.66,12.92,11.26,12.05];
+const SS26=[8.90,7.78,10.82,12.75,10.57,10.29,11.33,11.30,11.25,9.39,11.47];
+const PL={y:['2023','2024','2025','2026E','2027 목표'],rev:[255.3,314.1,299.9,274.9,266.0],op:[82.3,118.0,113.0,135.5,139.0],eb:[106.1,139.7,133.2,146.5,150.0],m:['32%','38%','38%','49%','52%']};
+const FM=['25-01','25-02','25-03','25-04','25-05','25-06','25-07','25-08','25-09','25-10','25-11','25-12','26-01','26-02','26-03','26-04','26-05','26-06','26-07','26-08','26-09','26-10','26-11'];
+const VLS=[797,785,733,790,700,640,664,682,652,685,634,593,572,641,818,1410,1306,1133,1001,1107,1115,1157,1281];
+const LSM=[881,853,819,867,749,708,756,819,755,795,841,815,745,820,1051,2385,1979,1531,1252,1520,1504,1574,1484];
+const MT26=[20.06,-38.15,125.16,205.59,52.64,102.24,92.98,164.89,170.37,11.15,259.39];
+
 const S=[
- {t:'매출 현황',k:'megaline-report-freight',cat:'매출',url:'https://int-megaline.github.io/report-freight/',proj:'https://claude.ai/chat/2c05524f-7c48-4cbc-81fd-1eb763d00160'},
- {t:'신조 현황 (NB25K)',k:'NB25K',cat:'신조',url:'https://int-megaline.github.io/NB25K/#overview',proj:'https://claude.ai/chat/d35fc7f9-b425-406a-8a9c-de6b3e7c124c?artifact=ae369643-c233-4570-a03e-6be945f4c200'},
- {t:'MEPA 유류 성과금 현황',k:'megaline-report-foc-mepa',cat:'매출',url:'https://int-megaline.github.io/report-foc-mepa',proj:'https://claude.ai/project/01a084be-b02c-75c9-bfe7-3c4a33b9d189'},
- {t:'세계 중량물 운반선 현황',k:'megaline-report-htv',cat:'경쟁사',url:'https://int-megaline.github.io/report-htv/',proj:'https://claude.ai/project/01a01e38-a177-7362-899e-091b36ae8ecb'},
- {t:'세계 해양 플랜트 지도',k:'megaline-project-map',cat:'프로젝트 맵',url:'https://int-megaline.github.io/project-map/index.html',proj:'https://claude.ai/project/01a07e31-50e3-7621-8792-58e0380d94c4'},
- {t:'중량물 운반 시장 보고서',k:'report-market',cat:'시장·뉴스',url:'https://int-megaline.github.io/report-market/',proj:'https://claude.ai/project/01a19a8f-f100-7267-b6f0-06e286f98acb'},
- {t:'고객사 정보',k:'megaline-infor-charterer',cat:'조직도',url:'https://int-megaline.github.io/infor-charterer/',proj:'https://claude.ai/chat/41da7ec0-1b85-891d-ae14-5bb110d1a6ba'},
- {t:'해외 출장 정보',k:'infor-bt-itinerary',cat:'출장',url:'https://int-megaline.github.io/infor-bt-itinerary/#flight',proj:'https://claude.ai/project/01a1a8e6-a8a9-7582-8fe8-87f5b8d2a716'}
-].map(s=>({...s,st:'',stl:'연결됨'}));
-$('#sessions').innerHTML=S.map(s=>`<div class="ses">
- <div class="row"><span class="dot ${s.st}">${esc(s.stl)}</span><span>github.io</span></div>
- <div class="t">${esc(s.t)}</div><div class="k">${esc(s.k)}</div>
- <div class="row"><span>분류</span><span>${esc(s.cat)}</span></div>
- <div class="lk"><a class="go ${s.url?'':'dis'}" ${s.url?`href="${esc(s.url)}" target="_blank" rel="noopener"`:''}>${s.url?'결과물 열기 ↗':'결과물 연결 예정'}</a>
- <a class="go cl ${s.proj?'':'dis'}" ${s.proj?`href="${esc(s.proj)}" target="_blank" rel="noopener"`:''} data-tip="${s.proj?'claude.ai 프로젝트로 이동 (로그인 계정만 열람 가능)':'claude.ai 프로젝트 URL 입력 시 활성화'}">${s.proj?'Claude 프로젝트 ↗':'Claude 연결 예정'}</a></div></div>`).join('');
-$('#cnt').textContent=`${S.length}개 세션 · 연결 ${S.filter(s=>s.url).length}`;
+ {id:'rev',t:'매출 현황',cat:'매출',up:'26-11 청구',url:G+'report-freight/',proj:'https://claude.ai/chat/2c05524f-7c48-4cbc-81fd-1eb763d00160',
+  big:['245.0억','1~11월 청구'],m:[['전년 동기','273.4억 (−10.4%)'],['항차','40항차 · 재입항 22'],['월평균','21.3억'],['용선주','한화 129.2억 · 삼성 115.9억']],spark:TOT26,s:'2026E 영업이익 135.5억 · 이익률 49%'},
+ {id:'nb',t:'신조 현황 (NB25K)',cat:'신조',up:'2026-11-26',url:G+'NB25K/#overview',proj:'https://claude.ai/chat/d35fc7f9-b425-406a-8a9c-de6b3e7c124c?artifact=ae369643-c233-4570-a03e-6be945f4c200',
+  big:['1.8%','전체 공정률'],m:[['블록 제작','4.5% · 28/127 블록'],['대금 지급','50% / USD 39.73M'],['도면 승인','32% (47/146)'],['다음','Keel Laying 12.28 (+10일)']],bar:1.8,s:'리스크: 발전기 납기 여유 8일 · Action Open 8건'},
+ {id:'fuel',t:'MEPA 유류 성과금 현황',cat:'유류',up:'2026-10-22 집계',url:G+'report-foc-mepa',proj:'https://claude.ai/project/01a084be-b02c-75c9-bfe7-3c4a33b9d189',
+  big:['4.53억','78~82항차 성과금'],m:[['2025 성과금','1.51억'],['잔여 항차','83~84 (2항차)'],['성과량 기준','절감량의 50%'],['MEGA TRUST 절감','11.66억 (2026)']],s:'성과량 산정: 항해 기준 유류량 대비 절감분'},
+ {id:'htv',t:'세계 중량물 운반선 현황',cat:'경쟁사',up:'2026-08-26',url:G+'report-htv/',proj:'https://claude.ai/project/01a01e38-a177-7362-899e-091b36ae8ecb',
+  big:['158척','64개 운항사'],m:[['선종','Semi 59 · Deck 99'],['평균 선령','16.0년'],['오더북','7척 (Heavy-lift)'],['상위','Zhenhua 22 · Boskalis 13']],split:[59,99],s:'가용 Heavy-lift 선박 51척'},
+ {id:'map',t:'세계 해양 플랜트 지도',cat:'프로젝트',up:'갱신일 미표기',url:G+'project-map/index.html',proj:'https://claude.ai/project/01a07e31-50e3-7621-8792-58e0380d94c4',
+  big:['67건','추적 프로젝트'],m:[['오일가스','26건'],['해상풍력','23건'],['온쇼어발전','17건'],['단계','진행중 52 · 예정 11']],split3:[26,23,17],s:'지도 하단 표기 66건과 1건 차이'},
+ {id:'mkt',t:'중량물 운반 시장 보고서',cat:'시장',up:'일간',url:G+'report-market/',proj:'https://claude.ai/project/01a19a8f-f100-7267-b6f0-06e286f98acb',
+  big:['Daily','해운·조선·오프쇼어'],m:[['관점','중량물 운송'],['메뉴','Latest · Archives'],['대상','임직원·관계자'],['접근','로그인 필요']],s:'본문 지표는 로그인 후 열람 가능'},
+ {id:'org',t:'고객사 정보',cat:'고객사',up:'주가 2026-11-12',url:G+'infor-charterer/',proj:'https://claude.ai/chat/41da7ec0-1b85-891d-ae14-5bb110d1a6ba',
+  big:['3사','한화오션·삼성중공업·팬오션'],m:[['이사회','8 · 7 · 7명'],['한화오션','김희철 사장'],['삼성중공업','최성안 부회장'],['팬오션','김홍국 회장 · 안중호 사장']],s:'최근: 한화오션 상선구매본부장 교체 (26.10)'},
+ {id:'trip',t:'해외 출장 정보',cat:'출장',up:'Rev. R02',url:G+'infor-bt-itinerary/#flight',proj:'https://claude.ai/project/01a1a8e6-a8a9-7582-8fe8-87f5b8d2a716',
+  big:['','12.08 ~ 12.10'],m:[['방문','APSSE 조선소'],['지역','허페이 · 퉁링'],['항공','KE155 / KE156'],['숙소','샹그릴라 허페이']],s:'시차: 서울보다 1시간 늦음 (UTC+8)'}
+];
+const dday=Math.ceil((new Date('2026-12-08T00:00:00+09:00')-Date.now())/864e5);
+S[7].big[0]=dday>0?`D-${dday}`:dday===0?'D-DAY':'출장 중/종료';
 
-/* 용선료 라인 차트 (직선 연결, 샘플) */
-const M=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월'];
-const A=[410,425,398,440,452,447,468,471,459,482,490], B=[365,372,380,369,391,402,398,415,421,418,430];
-$('#kRev').textContent='$'+((A.reduce((a,b)=>a+b)+B.reduce((a,b)=>a+b))/1000).toFixed(2)+'M';
-const line=$('#line');
-const drawLine=()=>{const W=line.clientWidth,H=line.clientHeight,p={l:44,r:12,t:12,b:26},n=M.length;
- const mn=340,mx=500,x=i=>p.l+i*(W-p.l-p.r)/(n-1),y=v=>p.t+(mx-v)*(H-p.t-p.b)/(mx-mn);
- const narrow=W<520;let g='';
- for(let v=mn;v<=mx;v+=40)g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}</text>`;
- M.forEach((m,i)=>{if(!narrow||i%2===0)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${m}</text>`});
- [[A,'var(--blue2)','MEGA TRUST'],[B,'var(--green2)','MEGA PASSION']].forEach(([d,c,nm])=>{
-  g+=`<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="miter" points="${d.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
-  g+=d.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--card)" stroke="${c}" stroke-width="2" data-tip="${nm} · ${M[i]}: USD ${v}k (샘플)"/>`).join('')});
- line.innerHTML=g};
-const ro1=new ResizeObserver(drawLine);ro1.observe(line);
+/* ===== 공통 차트 ===== */
+const ros=[];
+function chart(svg,draw){const f=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(W)svg.innerHTML=draw(W,H)};const r=new ResizeObserver(f);r.observe(svg);ros.push(f);return f}
+function lineSVG(W,H,labels,series,o){const p={l:42,r:10,t:10,b:24},n=labels.length,x=i=>p.l+i*(W-p.l-p.r)/(n-1),y=v=>p.t+(o.max-v)*(H-p.t-p.b)/(o.max-o.min);let g='';const nar=W<520,ev=Math.ceil(n/(nar?6:12));
+ for(let v=o.min;v<=o.max+1e-9;v+=o.step)g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--mut)">${v}</text>`;
+ labels.forEach((m,i)=>{if(i%ev===0||(i===n-1&&(n-1)%ev>=ev/2))g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--mut)">${esc(m)}</text>`});
+ series.forEach(s=>{const pts=s.d.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);
+  g+=`<polyline fill="none" stroke="${s.c}" stroke-width="2" ${s.dash?'stroke-dasharray="5 4"':''} points="${pts.map(q=>q.join(',')).join(' ')}"/>`;
+  g+=s.d.map((v,i)=>v==null?'':`<circle cx="${x(i)}" cy="${y(v)}" r="${n>14?2.5:3.5}" fill="var(--card)" stroke="${s.c}" stroke-width="2" data-tip="${esc(s.n)} · ${esc(labels[i])}: ${v.toLocaleString()}${o.u}"/>`).join('')});return g}
+function barSVG(W,H,labels,data,o){const p={l:42,r:8,t:12,b:24},n=labels.length,bw=(W-p.l-p.r)/n,y=v=>p.t+(o.max-v)*(H-p.t-p.b)/(o.max-o.min);let g='';
+ for(let v=o.min;v<=o.max;v+=o.step)g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--mut)">${v}</text>`;
+ data.forEach((v,i)=>{const x0=p.l+i*bw+bw*.18,w=bw*.64,y0=y(Math.max(v,0)),h=Math.abs(y(v)-y(0));g+=`<rect x="${x0}" y="${y0}" width="${w}" height="${Math.max(h,1)}" rx="3" fill="${v<0?'var(--neg)':o.c}" data-tip="${esc(labels[i])}: ${v.toLocaleString()}${o.u}"/>`;
+  g+=`<text x="${x0+w/2}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--mut)">${esc(labels[i])}</text>`});
+ g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mut)"/>`;return g}
+const sparkSVG=(d,c)=>{const W=200,H=30,mn=Math.min(...d),mx=Math.max(...d),x=i=>i*W/(d.length-1),y=v=>H-3-(v-mn)*(H-6)/(mx-mn||1);return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${d.map((v,i)=>x(i)+','+y(v)).join(' ')}"/></svg>`};
+const acts=(u,p)=>`<div class="acts"><a class="back" href="#left" aria-label="카드로 돌아가기">↑ 카드</a><a class="chip" href="${esc(u)}" target="_blank" rel="noopener">detail ↗</a><a class="chip dk" href="${esc(p)}" target="_blank" rel="noopener">update ↗</a></div>`;
+const hd=(s,sub,n)=>`<div class="hd"><div><h2>${esc(s.t)}</h2><div class="sub">${esc(sub)}${n?`<sup><a href="#n${n}">${n}</a></sup>`:''}</div></div>${acts(s.url,s.proj)}</div>`;
+const hbar=(n,v,max,c,u='')=>`<div class="hb" data-tip="${esc(n)}: ${v}${u}"><span>${esc(n)}</span><div class="tr"><span style="width:${v/max*100}%;background:${c}"></span></div><span class="n">${v}</span></div>`;
 
-/* 신조 타임라인 */
-const T=[['계약 체결','2025-09','done'],['강재 절단','2026-03','done'],['기공(Keel Laying)','2026-07','done'],['진수','2027-01','now'],['시운전','2027-04',''],['인도','2027-06','']];
-$('#tl').innerHTML=T.map(([n,d,c])=>`<li class="${c}"><b class="m"></b><span>${esc(n)}</span><span class="dt">${esc(d)}</span></li>`).join('');
+/* ===== 세션 카드 ===== */
+$('#sessions').innerHTML=S.map(s=>`<article class="ses" tabindex="0" role="button" data-go="s-${s.id}" aria-label="${esc(s.t)} 상세로 이동">
+ <div class="row"><span class="cat">${esc(s.cat)}</span><span>${esc(s.up)}</span></div>
+ <div class="t">${esc(s.t)}<span class="go">상세 →</span></div>
+ <div class="big">${esc(s.big[0])}<small>${esc(s.big[1])}</small></div>
+ ${s.spark?sparkSVG(s.spark,'var(--blue2)'):''}
+ ${s.bar!=null?`<div class="bar" style="height:5px"><span style="width:${s.bar}%"></span></div>`:''}
+ ${s.split?`<div class="split" style="height:16px;font-size:10px"><span style="flex:${s.split[0]};background:var(--blue)">Semi</span><span style="flex:${s.split[1]};background:var(--green)">Deck</span></div>`:''}
+ ${s.split3?`<div class="split" style="height:8px"><span style="flex:${s.split3[0]};background:var(--blue2)"></span><span style="flex:${s.split3[1]};background:var(--green2)"></span><span style="flex:${s.split3[2]};background:var(--mut)"></span></div>`:''}
+ <dl class="kv">${s.m.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+ <div class="sm">${esc(s.s)}</div>
+ <div class="lk"><a class="chip" href="${esc(s.url)}" target="_blank" rel="noopener">detail ↗</a><a class="chip dk" href="${esc(s.proj)}" target="_blank" rel="noopener" data-tip="Claude에서 이 결과물 갱신">update ↗</a></div></article>`).join('');
+const B=Object.fromEntries(S.map(s=>[s.id,s]));
 
-/* 경쟁사 가로 막대 (샘플) */
-const C=[['COSCO Shipping SP',22,6],['Boskalis',10,4],['ZPMC',4,12],['OHT',7,0],['Jumbo-SAL-Alliance',0,9]];
-const cm=Math.max(...C.map(c=>c[1]+c[2]));
-$('#hbars').innerHTML=C.map(([n,s,d])=>`<div class="hb" data-tip="${esc(n)} — Semi-Sub ${s}척 / Deck Carrier ${d}척 (샘플)"><span>${esc(n)}</span><div class="tr"><span style="width:${s/cm*100}%;background:var(--blue)"></span><span style="width:${d/cm*100}%;background:var(--green)"></span></div><span class="n">${s+d}</span></div>`).join('');
+/* 매출 */
+$('#s-rev').innerHTML=hd(B.rev,'월별 청구 용선료 · 단위 억원 · 2026년 11월 청구분까지',1)+`
+ <div class="tabs" role="tablist"><button class="tab on" data-v="yoy">월별 합계 25 vs 26</button><button class="tab" data-v="ch">용선주별 2026</button></div>
+ <div class="fig" style="margin-top:8px"><svg id="cRev"></svg></div><div class="legend" id="lRev"></div>
+ <div class="g2" style="margin-top:12px"><div><div class="grp">연도별 손익 (억원)</div><div class="fig" style="height:190px"><svg id="cPL"></svg></div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>매출액</span><span><i style="background:var(--green2)"></i>영업이익</span></div></div>
+ <div><div class="grp">2026 용선주별 청구 (1~11월)</div><table><thead><tr><th>용선주</th><th class="r">청구</th><th class="r">항차</th><th class="r">고정</th></tr></thead><tbody>
+  <tr><td>한화오션 (메가패션)</td><td class="r">129.2억</td><td class="r">24 (20)</td><td class="r">108.9억</td></tr>
+  <tr><td>삼성중공업 (메가트러스트)</td><td class="r">115.9억</td><td class="r">16 (2)</td><td class="r">78.4억</td></tr>
+  <tr><td><b>합계</b></td><td class="r"><b>245.0억</b></td><td class="r">40 (22)</td><td class="r">187.3억</td></tr></tbody></table>
+  <div class="mini"><div><b>57.7억</b><span>2026 변동 용선료</span></div><div><b>34.4억</b><span>2026 연료비</span></div><div><b>146.5억</b><span>2026E EBITDA</span></div></div></div></div>
+ <div class="note">항차 괄호는 재입항·시프팅 · 손익은 2026-08-26 경영관리본부 자료, 2026E는 실적예상 반영</div>`;
+let revMode='yoy';
+const drawRev=chart($('#cRev'),(W,H)=>revMode==='yoy'?lineSVG(W,H,M25,[{n:'2025',d:TOT25,c:'var(--mut)',dash:1},{n:'2026',d:TOT26,c:'var(--blue2)'}],{min:16,max:32,step:4,u:'억'}):lineSVG(W,H,M25.slice(0,11),[{n:'한화오션',d:HW26,c:'var(--blue2)'},{n:'삼성중공업',d:SS26,c:'var(--green2)'}],{min:6,max:14,step:2,u:'억'}));
+const legRev=()=>{$('#lRev').innerHTML=revMode==='yoy'?'<span><i style="background:var(--mut)"></i>2025 (점선)</span><span><i style="background:var(--blue2)"></i>2026</span>':'<span><i style="background:var(--blue2)"></i>한화오션</span><span><i style="background:var(--green2)"></i>삼성중공업</span>'};legRev();
+document.querySelectorAll('#s-rev .tab').forEach(b=>b.addEventListener('click',()=>{revMode=b.dataset.v;document.querySelectorAll('#s-rev .tab').forEach(t=>t.classList.toggle('on',t===b));legRev();drawRev()}));
+chart($('#cPL'),(W,H)=>{const p={l:36,r:6,t:14,b:24},n=PL.y.length,bw=(W-p.l-p.r)/n,y=v=>p.t+(340-v)*(H-p.t-p.b)/340;let g='';
+ for(let v=0;v<=300;v+=100)g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--mut)">${v}</text>`;
+ PL.y.forEach((l,i)=>{const x0=p.l+i*bw+bw*.12,w=bw*.36;g+=`<rect x="${x0}" y="${y(PL.rev[i])}" width="${w}" height="${y(0)-y(PL.rev[i])}" rx="2" fill="var(--blue)" data-tip="${l} 매출액 ${PL.rev[i]}억"/><rect x="${x0+w+2}" y="${y(PL.op[i])}" width="${w}" height="${y(0)-y(PL.op[i])}" rx="2" fill="var(--green2)" data-tip="${l} 영업이익 ${PL.op[i]}억 (${PL.m[i]}) · EBITDA ${PL.eb[i]}억"/>`;
+  g+=`<text x="${x0+w}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mut)">${W<380?l.replace(' 목표','T'):l}</text>`});return g});
 
-/* 권역별 프로젝트 (샘플) */
-const R=[['북해·유럽',4,8,2],['중동',6,0,3],['아시아·태평양',5,4,4],['미주',3,1,2]];
-const world=$('#world');
-const drawWorld=()=>{const W=world.clientWidth,H=world.clientHeight,bw=(W-20)/R.length,max=13,narrow=W<520;let g='';
- R.forEach(([n,o,w,p],i)=>{const cx=10+bw*i+bw/2,base=H-30,u=(H-60)/max;let yy=base;
-  [[o,'var(--blue2)','해양 오일가스'],[w,'var(--green2)','해양 풍력'],[p,'var(--mut)','온쇼어 발전']].forEach(([v,c,l])=>{if(!v)return;const h=v*u;yy-=h;
-   g+=`<rect x="${cx-bw*.28}" y="${yy}" width="${bw*.56}" height="${h-2}" rx="3" fill="${c}" opacity=".85" data-tip="${n} · ${l} ${v}건 (샘플)"/>`});
-  g+=`<text x="${cx}" y="${yy-6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${o+w+p}</text>`;
-  g+=`<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--mut)">${narrow?n.split('·')[0]:n}</text>`});
- world.innerHTML=g};
-const ro2=new ResizeObserver(drawWorld);ro2.observe(world);
+/* 신조 */
+const T=[['계약 체결','2026.03.25','done'],['Novation','2026.08.14','done'],['Steel Cutting','2026.08.19','done'],['Loan/BBCHP','2026.08.28','done'],['Keel Laying','2026.12.28','now','원 일정 12.18 → +10일'],['Launching','2027.08.23','','원 일정 07.16 → +38일'],['Sea Trial','2027.11.12','','조선소 계획 11.30, 확인 필요'],['Delivery','2027.12.28','','계약 기준일 유지']];
+const PAY=[['1차 계약금','11.92M','30%','2026.04.17','지급완료'],['2차 Steel Cutting','7.95M','20%','2026.09.22','인출완료'],['3차 Keel Laying','7.95M','20%','2026.12.28','예정'],['4차 Launching','7.95M','20%','2027.08.23','예정'],['잔금 Delivery','3.97M','10%','2027.12.28','예정']];
+$('#s-nb').innerHTML=hd(B.nb,'25,000 DWT Heavy Cargo Carrier · APSSE · Hull LH2603-25000-001',2)+`
+ <div class="g2"><div>
+  <div class="pr"><span>전체 공정</span><div class="bar" data-tip="전주 1.3% → 1.8%"><span style="width:1.8%"></span></div><b>1.8%</b></div>
+  <div class="pr"><span>블록 제작</span><div class="bar" data-tip="착수 28/127 블록"><span style="width:4.5%"></span></div><b>4.5%</b></div>
+  <div class="pr"><span>도면 제출</span><div class="bar" data-tip="87/146건"><span style="width:60%;background:var(--green)"></span></div><b>60%</b></div>
+  <div class="pr"><span>도면 승인</span><div class="bar" data-tip="47/146건"><span style="width:32%;background:var(--green)"></span></div><b>32%</b></div>
+  <div class="pr"><span>대금 지급</span><div class="bar" data-tip="USD 39,725,000 중 50%"><span style="width:50%;background:var(--green)"></span></div><b>50%</b></div>
+  <div class="mini"><div><b>7,076t</b><span>강재 입고 누적</span></div><div><b>2,152t</b><span>절단 누적</span></div></div>
+ </div><div><ul class="tl">${T.map(([n,d,c,t])=>`<li class="${c}"${t?` data-tip="${esc(t)}"`:''}><b class="m"></b><span>${esc(n)}</span><span class="dt">${esc(d)}</span></li>`).join('')}</ul></div></div>
+ <div class="grp">대금 지급 일정 (USD)</div>
+ <table><thead><tr><th>구분</th><th class="r">금액</th><th class="r">비율</th><th class="r">일정</th><th class="r">상태</th></tr></thead><tbody>${PAY.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td><td class="r">${r[3]}</td><td class="r">${esc(r[4])}</td></tr>`).join('')}</tbody></table>
+ <div class="note">주요 리스크: H01 블록 업체 Kick-out · H03B&C 오조립 NCR · 발전기 납기(08.15)와 Launching 여유 8일 · Action Plan 30건 중 Open 8건</div>`;
 
-/* 뉴스 (샘플 문구) */
-const N=[['HTV','중량물 운송선 용선 수요 동향 — 하이라이트 기사 자리','샘플 · 출처 링크 자동 연결 예정'],['Offshore','해양 플랫폼 모듈 운송 프로젝트 관련 기사 자리','샘플 · 출처 링크 자동 연결 예정'],['Wind','해상풍력 하부구조물 발주 관련 기사 자리','샘플 · 출처 링크 자동 연결 예정'],['Shipbuilding','국내 조선소 수주·인도 관련 기사 자리','샘플 · 출처 링크 자동 연결 예정']];
-$('#nl').innerHTML=N.map(([c,h,s])=>`<li><span class="tag c">${esc(c)}</span><span class="h">${esc(h)}</span><span class="s">${esc(s)}</span></li>`).join('');
+/* 유류 (MEPA + MEGA TRUST) */
+$('#s-fuel').innerHTML=hd(B.fuel,'MEGA PASSION 유류 성과금 · MEGA TRUST 유류 절감 · 유류 단가',1)+`
+ <div class="mini" style="margin-top:0"><div><b>4.53억</b><span>MEPA 최근 집계 성과금 (78~82항차)</span></div><div><b>1.54억</b><span>MEPA 10.22 집계 성과금</span></div><div><b>1.51억</b><span>MEPA 2025 성과금</span></div><div><b>11.66억</b><span>MEGA TRUST 2026 절감액</span></div></div>
+ <div class="g2" style="margin-top:12px"><div><div class="grp">MEGA TRUST 월별 유류 절감액 2026 (백만원)</div><div class="fig" style="height:200px"><svg id="cMT"></svg></div><div class="legend"><span><i style="background:var(--green2)"></i>절감</span><span><i style="background:var(--neg)"></i>초과 사용</span></div></div>
+ <div><div class="grp">유류 단가 (원/리터)</div><div class="fig" style="height:200px"><svg id="cFP"></svg></div><div class="legend"><span><i style="background:var(--blue2)"></i>VLSFO</span><span><i style="background:var(--green2)"></i>LSMGO</span></div></div></div>
+ <div class="note">MEPA 10.22 집계: 항해 유류량 612.3톤 · 절감 256.2톤 · 성과량 128.1톤 · 잔여 83~84항차 · 절감액은 항차 청구 단가 적용(해사지원팀 확인 필요)</div>`;
+chart($('#cMT'),(W,H)=>barSVG(W,H,M25.slice(0,11).map(m=>W<420?m.replace('월',''):m),MT26,{min:-50,max:300,step:50,u:'백만원',c:'var(--green2)'}));
+chart($('#cFP'),(W,H)=>lineSVG(W,H,FM,[{n:'VLSFO',d:VLS,c:'var(--blue2)'},{n:'LSMGO',d:LSM,c:'var(--green2)'}],{min:500,max:2500,step:500,u:'원/L'}));
 
-/* 관련사 조직도 */
-const O=[['한화오션','용선주·고객사'],['삼성중공업','용선주·고객사'],['팬오션','용선주·고객사']];
-$('#orgs').innerHTML=O.map(([n,r])=>`<div class="oc" data-tip="${esc(n)} 등기·미등기 임원, 이사회 구성은 조선3사 임원 현황 대시보드에서 연동 예정"><div class="nm">${esc(n)}</div><div class="sub">${esc(r)}</div>
- <div class="tree"><div class="nd">대표이사</div><div class="ln"></div><div class="rw"><span class="nd">이사회</span><span class="nd">사업부</span></div><div class="ln"></div><div class="rw"><span class="nd">임원 — 명</span></div></div></div>`).join('');
+/* HTV */
+$('#s-htv').innerHTML=hd(B.htv,'추적 158척 · 64개 운항사 · 데이터 기준 2026.08',4)+`
+ <div class="split" data-tip="Semi-Sub 59척(269.5만 DWT) / Deck Carrier 99척(231.9만 DWT)"><span style="flex:59;background:var(--blue)">Semi-Sub 59 · 평균 45.7K DWT</span><span style="flex:99;background:var(--green)">Deck Carrier 99 · 평균 23.4K DWT</span></div>
+ <div class="grp">운항사별 선대 (척)</div>${hbar('Shanghai Zhenhua 계열',22,73,'var(--blue)','척')}${hbar('Boskalis (전량 Semi)',13,73,'var(--blue)','척')}${hbar('기타 52개사 (평균 1.4)',73,73,'var(--line)','척')}
+ <div class="mini"><div><b>16.0년</b><span>평균 선령</span></div><div><b>7척</b><span>Heavy-lift 오더북</span></div><div><b>51척</b><span>가용 Heavy-lift</span></div><div><b>29척</b><span>2023~27 준공</span></div></div>
+ <div class="note">기타 52개사는 평균 1.4척 기준 환산 · 나머지 상위 운항사 척수는 원 페이지 차트에만 표시 · 시장 규모 2025 약 23억 달러 → 2034 약 35.6억 달러 전망(기관별 편차 큼)</div>`;
 
-/* 회사소개서 (Drive 실제 파일) */
-const D=[['PDF','2026 Megaline Company Introduction (KR)','2026-08 · 4.1 MB','https://drive.google.com/file/d/1L6Tl1cnZ0WOLu55EJvSUgNnxlGmF7Vdr/view'],
- ['PDF','회사소개서 MEGALINE 2026.05.12 SM version','2026-08 · 5.9 MB','https://drive.google.com/file/d/1Xa3QP0itLTJpdhe2SoC97EHXBMzskYNI/view'],
- ['PPTX','회사소개서 MEGALINE 2026.05.12 for SM 선박 관리','2026-08 · 22.4 MB','https://drive.google.com/file/d/1KP0B2WEo2mkPQFWh87Lf8heCw7KH82D3/view'],
- ['DIR','TST-20-01 회사소개 (Company Introduction) 폴더','아카이브','https://drive.google.com/drive/folders/1BcQQq1gEOT6H16CEmAuyjxQN9sPLJvnU']];
-$('#docs').innerHTML=D.map(([f,t,s,u])=>`<a class="doc" href="${esc(u)}" target="_blank" rel="noopener"><span class="ft">${esc(f)}</span><span><span class="t">${esc(t)}</span><br><span class="s">${esc(s)}</span></span></a>`).join('');
+/* 맵 */
+$('#s-map').innerHTML=hd(B.map,'분야별 · 진행단계별 추적 프로젝트',5)+`<div class="g2"><div><div class="grp">분야</div>${hbar('해양 오일가스',26,52,'var(--blue2)','건')}${hbar('해상풍력',23,52,'var(--green2)','건')}${hbar('온쇼어발전',17,52,'var(--mut)','건')}</div>
+ <div><div class="grp">진행 단계</div>${hbar('진행중(건설·설치)',52,52,'var(--blue)','건')}${hbar('예정(계획·인허가)',11,52,'var(--green)','건')}</div></div>
+ <div class="note">원 페이지 집계 67건 · 지도 하단 표기 66건 · 가동중 단계와 지역별 집계는 페이지에 없음 · 좌표는 위치 설명 기반 근사치</div>`;
+
+/* 시장 보고서 */
+$('#s-mkt').innerHTML=hd(B.mkt,'MEGALINE 일간 해운·조선 시장 분석 리포트 허브',6)+`<div class="mini" style="margin-top:0"><div><b>매일</b><span>업데이트 주기</span></div><div><b>2개</b><span>Latest Report · Archives</span></div><div><b>로그인</b><span>임직원·관계자 전용</span></div></div>
+ <div class="note">글로벌 해운·조선·오프쇼어 동향을 중량물 운송 관점으로 정리 · 본문 지표·헤드라인은 로그인 후 열람 가능해 허브에 미표시</div>`;
+
+/* 고객사 */
+const O=[['한화오션','김희철 사장','8명 (사외 5)','26.10 상선구매본부장 교체 · 26.03 사외이사 2명 신규'],['삼성중공업','최성안 부회장','7명 (독립 4)','26.03 이연승 사외이사 신규 · 25.11 부사장 4·상무 7 승진'],['팬오션','김홍국 회장 · 안중호 사장','7명 (사내 3 · 독립 4)','26.03 사외이사 오광수 → 박승오 · 26.01 전무 1·상무 2 승진']];
+$('#s-org').innerHTML=hd(B.org,'주요 용선주·고객사 대표이사 및 이사회 구성 (2026.03 기준)',7)+`<div class="org">${O.map(([n,c,b,r])=>`<div class="oc"><div class="nm">${esc(n)}</div><dl class="kv"><dt>대표이사</dt><dd>${esc(c)}</dd><dt>이사회</dt><dd>${esc(b)}</dd></dl><div class="sm" style="margin-top:6px">${esc(r)}</div></div>`).join('')}</div>
+ <div class="note">임원 수(등기/미등기)는 원 페이지에서 미표시 · 한화오션 이사회 의장 독립이사 전환 추진(미확정)</div>`;
+
+/* 출장 */
+$('#s-trip').innerHTML=hd(B.trip,'APSSE 조선소 방문 · 중국 허페이(合肥) · 퉁링(铜陵)',8)+`<div class="mini" style="margin-top:0"><div><b>${esc(S[7].big[0])}</b><span>출발까지</span></div><div><b>3일</b><span>12.08(화) ~ 12.10(목)</span></div><div><b>KE155/156</b><span>인천 ↔ 허페이 신차오</span></div><div><b>UTC+8</b><span>서울보다 1시간 늦음</span></div></div>
+ <table style="margin-top:10px"><tbody><tr><td>방문처</td><td class="r">APSSE 조선소 (安徽港航陆海装备)</td></tr><tr><td>숙소</td><td class="r">샹그릴라 호텔 허페이 · 협의가 약 ¥200/박</td></tr><tr><td>문서</td><td class="r">Rev. R02 · 참석 인사 자료 2026.12.02 기준</td></tr></tbody></table>
+ <div class="note">항공편 출발·도착 시각은 원 페이지에 미표시(--:--)</div>`;
+
+/* 출처 */
+const F=[['연간 용선료 청구 현황 (구글 시트)',SHEET],['신조 현황 (NB25K)',G+'NB25K/#overview'],['MEPA 유류 성과금 현황',G+'report-foc-mepa'],['세계 중량물 운반선 현황',G+'report-htv/'],['세계 해양 플랜트 지도',G+'project-map/index.html'],['중량물 운반 시장 보고서',G+'report-market/'],['고객사 정보',G+'infor-charterer/'],['해외 출장 정보',G+'infor-bt-itinerary/#flight'],['매출 현황 대시보드',G+'report-freight/']];
+$('#fnl').innerHTML=F.map(([t,u],i)=>`<li id="n${i+1}">${esc(t)} — <a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace('https://','').slice(0,70))}</a></li>`).join('');
+document.querySelectorAll('sup a').forEach(a=>a.addEventListener('click',()=>{$('#src').open=true}));
+
+/* 메뉴 */
+$('#menuPanel').innerHTML=S.map(s=>`<a href="#s-${s.id}" data-go="s-${s.id}">${esc(s.t)}</a>`).join('')+'<a href="#src">출처</a>';
+
+/* 카드 → 상세 이동 */
+const isWide=()=>matchMedia('(min-width:1100px) and (orientation:landscape)').matches;
+let lock=0;
+function go(id,card){lock=Date.now();const el=document.getElementById(id);if(!el)return;
+ document.querySelectorAll('.ses').forEach(c=>c.classList.toggle('act',c.dataset.go===id));
+ el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+ el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}
+document.addEventListener('click',e=>{if(e.target.closest('a.chip'))return;const c=e.target.closest('[data-go]');if(c){e.preventDefault();go(c.dataset.go)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ses')){e.preventDefault();go(e.target.dataset.go)}});
+document.querySelectorAll('.back').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('#sessions').scrollIntoView({behavior:'smooth'})}));
+/* 가로 모드에서 보이는 섹션에 맞춰 카드 강조 */
+const io=new IntersectionObserver(es=>{if(!isWide()||Date.now()-lock<1500)return;es.forEach(en=>{if(en.isIntersecting)document.querySelectorAll('.ses').forEach(c=>c.classList.toggle('act',c.dataset.go===en.target.id))})},{root:null,threshold:.5});
+document.querySelectorAll('.sec').forEach(s=>io.observe(s));
+const modeLab=()=>{$('#mode').textContent=isWide()?'가로 모드':'세로 모드'};modeLab();addEventListener('resize',modeLab);
 
 /* 툴팁 */
 const tip=$('#tip');
@@ -327,18 +358,19 @@ const show=(e,el)=>{tip.textContent=el.dataset.tip;tip.classList.add('on');const
 document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)show(e,el);else tip.classList.remove('on')});
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&e.pointerType!=='mouse')show(e,el)});
 
-/* 테마 전환 */
+/* 테마 */
 const root=document.documentElement;
 const cur=()=>root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-const lab=()=>{$('#tl').textContent=cur()==='dark'?'라이트':'다크'};
+const lab=()=>{$('#themeLabel').textContent=cur()==='dark'?'라이트':'다크'};
 try{const t=localStorage.getItem('mg-theme');if(t)root.dataset.theme=t}catch(e){}
 lab();
-$('#theme').addEventListener('click',()=>{root.dataset.theme=cur()==='dark'?'light':'dark';try{localStorage.setItem('mg-theme',root.dataset.theme)}catch(e){}lab();drawLine();drawWorld()});
+$('#theme').addEventListener('click',()=>{root.dataset.theme=cur()==='dark'?'light':'dark';try{localStorage.setItem('mg-theme',root.dataset.theme)}catch(e){}lab();ros.forEach(f=>f())});
 
-/* 햄버거 메뉴 */
+/* 햄버거 */
 const menu=$('#menuPanel'),hb=$('#hamb');
 hb.addEventListener('click',e=>{e.stopPropagation();const on=menu.classList.toggle('on');hb.setAttribute('aria-expanded',on)});
-document.addEventListener('click',e=>{if(!menu.contains(e.target)){menu.classList.remove('on');hb.setAttribute('aria-expanded','false')}});
+document.addEventListener('click',e=>{if(!menu.contains(e.target)&&e.target!==hb){menu.classList.remove('on');hb.setAttribute('aria-expanded','false')}});
+menu.addEventListener('click',()=>menu.classList.remove('on'));
 }
 </script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
