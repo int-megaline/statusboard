@@ -177,7 +177,7 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v0.7 · 2026-12-07 확인 · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v0.8 · 2026-12-08 확인 · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis">
       <div class="card kpi" data-tip="1~11월 메가라인 청구 합계 (한화오션+삼성중공업)"><div class="l">2026 용선료 청구</div><div class="v">245.0억</div><div class="d dn">전년 동기 273.4억 대비 −10.4%<sup><a href="#n1">1</a></sup></div></div>
@@ -222,6 +222,8 @@ const PL={y:['2023','2024','2025','2026E','2027 목표'],rev:[255.3,314.1,299.9,
 const FM=['25-01','25-02','25-03','25-04','25-05','25-06','25-07','25-08','25-09','25-10','25-11','25-12','26-01','26-02','26-03','26-04','26-05','26-06','26-07','26-08','26-09','26-10','26-11'];
 const VLS=[797,785,733,790,700,640,664,682,652,685,634,593,572,641,818,1410,1306,1133,1001,1107,1115,1157,1281];
 const LSM=[881,853,819,867,749,708,756,819,755,795,841,815,745,820,1051,2385,1979,1531,1252,1520,1504,1574,1484];
+const MV=['63','64','65','66','67','68','69','70','71','74','75','76','77','78','79','80','81','82','83'];
+const MEPA=[26.6,25.9,25.9,28.7,28.1,59.5,46.0,58.4,57.1,43.4,24.0,13.1,16.8,31.7,28.9,30.5,44.6,35.1,36.3];
 const MT26=[20.06,-38.15,125.16,205.59,52.64,102.24,92.98,164.89,170.37,11.15,259.39];
 
 const S=[
@@ -229,8 +231,8 @@ const S=[
   big:['245.0억','1~11월 청구'],m:[['전년 동기','273.4억 (−10.4%)'],['항차','40항차 · 재입항 22'],['월평균','21.3억'],['용선주','한화 129.2억 · 삼성 115.9억']],spark:TOT26,s:'2026E 영업이익 135.5억 · 이익률 49%'},
  {id:'nb',t:'신조 현황 (NB25K)',cat:'신조',up:'2026-12-07',url:G+'NB25K/#overview',proj:'https://claude.ai/chat/d35fc7f9-b425-406a-8a9c-de6b3e7c124c?artifact=ae369643-c233-4570-a03e-6be945f4c200',
   big:['2.6%','전체 공정률 (▲0.8%p)'],m:[['블록 제작','6.6% · 32/127 블록'],['절단 누적','2,591톤 (▲439)'],['대금 지급','50% / USD 39.73M'],['다음','Keel Laying 27.01 중순(잠정)']],bar:2.6,s:'Keel Laying 연기 검토 — 조선소 1월 초 확정 · 3차 대금 인출 연동 순연 가능'},
- {id:'fuel',t:'MEPA 유류 성과금 현황',cat:'유류',up:'2026-10-22 집계',url:G+'report-foc-mepa',proj:'https://claude.ai/project/01a084be-b02c-75c9-bfe7-3c4a33b9d189',
-  big:['4.53억','78~82항차 성과금'],m:[['2025 성과금','1.51억'],['잔여 항차','83~84 (2항차)'],['성과량 기준','절감량의 50%'],['MEGA TRUST 절감','11.66억 (2026)']],s:'성과량 산정: 항해 기준 유류량 대비 절감분'},
+ {id:'fuel',t:'MEPA 유류 성과금 현황',cat:'유류',up:'2026-12-02 집계',url:G+'report-foc-mepa',proj:'https://claude.ai/project/01a084be-b02c-75c9-bfe7-3c4a33b9d189',
+  big:['6.61억','성과금 합계 (Voy 63~83)'],m:[['기정산','4.53억 · 63~77항차'],['미정산','2.07억 · 78~83항차'],['누적 절감','1,196톤 (기준 173.7톤/항차)'],['MEGA TRUST 절감','11.66억 (2026)']],spark:MEPA,s:'미정산 6항차 2.07억 정산 대기 · 성과량 = 절감량 × 50%'},
  {id:'htv',t:'세계 중량물 운반선 현황',cat:'경쟁사',up:'2026-08-26',url:G+'report-htv/',proj:'https://claude.ai/project/01a01e38-a177-7362-899e-091b36ae8ecb',
   big:['158척','64개 운항사'],m:[['선종','Semi 59 · Deck 99'],['평균 선령','16.0년'],['오더북','7척 (Heavy-lift)'],['상위','Zhenhua 22 · Boskalis 13']],split:[59,99],s:'가용 Heavy-lift 선박 51척'},
  {id:'map',t:'세계 해양 플랜트 지도',cat:'프로젝트',up:'갱신일 미표기',url:G+'project-map/index.html',proj:'https://claude.ai/project/01a07e31-50e3-7621-8792-58e0380d94c4',
@@ -239,12 +241,12 @@ const S=[
  {id:'org',t:'고객사 정보',cat:'고객사',up:'주가 2026-11-12',url:G+'infor-charterer/',proj:'https://claude.ai/chat/41da7ec0-1b85-891d-ae14-5bb110d1a6ba',
   big:['3사','한화오션·삼성중공업·팬오션'],m:[['이사회','8 · 7 · 7명'],['한화오션','김희철 사장'],['삼성중공업','최성안 부회장'],['팬오션','김홍국 회장 · 안중호 사장']],s:'최근: 한화오션 상선구매본부장 교체 (26.10)'},
  {id:'trip',t:'해외 출장 정보',cat:'출장',up:'Rev. R02',url:G+'infor-bt-itinerary/#flight',proj:'https://claude.ai/project/01a1a8e6-a8a9-7582-8fe8-87f5b8d2a716',
-  big:['','12.08 ~ 12.10'],m:[['방문','APSSE 조선소'],['지역','허페이 · 퉁링'],['항공','KE155 / KE156'],['숙소','샹그릴라 허페이']],s:'시차: 서울보다 1시간 늦음 (UTC+8)'}
+  big:['','12.08 ~ 12.10'],m:[['방문','APSSE 조선소'],['지역','허페이 · 퉁링'],['항공','KE155 09:00 / KE156 12:00'],['숙소','샹그릴라 허페이 · ¥550/박']],s:'시차: 서울보다 1시간 늦음 (UTC+8)'}
 ];
-const MKT={"date": "2026-11-23", "issue": "No.317", "url": "reports/2026-11-23.html", "summary": "호르무즈 통항 보험료 급등 논란과 흑해 상선 연쇄 침몰 속에 Golar LNG의 Moss형 FLNG 전환, Sea Lion FPSO 개조 등 오프쇼어 프로젝트 동향을 정리했습니다.", "stories": [{"href": "#art-golar", "cat": "A · 중량물·오프쇼어 · HTV 연관", "h": "Golar, Moss형 LNG선 FLNG 전환 지속", "p": "GRACE DAHLIA, CIMC Raffles서 4호 FLNG(연 350만t·24.5억$)로 개조."}, {"href": "#art-sealion", "cat": "A · 중량물·오프쇼어 · HTV 연관", "h": "Sea Lion, 계약자 교체·FPSO 개조 내년 착수", "p": "아르헨 제재 위협에도 2028년 상반기 첫 원유 목표 유지."}, {"href": "#art-hormuz", "cat": "B · 지정학·안보", "h": "호르무즈 통항 보험료 6,400만$ 발언", "p": "할증료 선체가액 7.5~10%, 주간 통항 전쟁 전 대비 65%↓."}, {"href": "#art-blacksea", "cat": "B · 지정학·안보", "h": "흑해서 이틀새 상선 2척 피격·침몰", "p": "LPG선 GAS HUSKY·벌크선 BETUL 8 — 선원 31명 전원 구조."}, {"href": "#art-tfg", "cat": "E · 정책·연료", "h": "TFG Marine \"수요 없인 대체연료 투자 없다\"", "p": "싱가포르 LNG 벙커 톤당 1,325$ — VLSFO의 1.6배."}, {"href": "#art-tuas", "cat": "D · 항만·터미널", "h": "PSA, 투아스항 2단계 착공", "p": "메가선석 21개·안벽 8.6km, 2028년부터 단계 운영."}], "recent": [{"date": "2026-11-22", "issue": "No.316", "desc": "Allseas Pioneering Spirit가 철거할 5만 톤급 Statfjord A 톱사이드의 Aker Solutions 해체 LOI, COSL의 해양지원선 59척 발주, Saipem 수주 급증을 중심으로 EU 제재사무소 신설·러시아 예인선의 해저 인프라 배회 등 제재·안보 이슈를 정리했습니다.", "url": "reports/2026-11-22.html"}, {"date": "2026-11-21", "issue": "No.315", "desc": "Boskalis HTV TARGET의 잭업선 SEAJACKS ZARATAN 운송, Breakbulk Asia 첫 개최, 호르무즈 LPG선 피격, Saipem 시추 수주와 네덜란드 해상풍력 보조금 승인, Hafnia의 Torm 합병 포기를 정리했습니다.", "url": "reports/2026-11-21.html"}, {"date": "2026-11-20", "issue": "No.314", "desc": "VLCC 운임 64% 급락과 호르무즈 중형 탱커 셔틀 확산, Gemini 3개 노선 수에즈 복귀, 세미서브 HTV FJORD 자항 복원 개조, Saipem–Subsea7 합병 지연 등을 정리한 11월 20일자 브리핑.", "url": "reports/2026-11-20.html"}, {"date": "2026-11-19", "issue": "No.313", "desc": "예멘 정부군의 바브엘만데브 철수와 美 항모 3척 집결 속에 ONE이 수에즈로 복귀했고, Seatrium은 가이아나 FPSO 통합공사를 추가 수주했습니다. 삼성중공업 LNG선 수주와 CMA CGM의 2위 선사 도약 전망도 함께 정리했습니다.", "url": "reports/2026-11-19.html"}]};
+const MKT={"date": "2026-12-07", "issue": "No.331", "url": "reports/2026-12-07.html", "summary": "GranMorgu FPSO 선체의 COSCO 통합 단계 진입과 KING THREE의 Nordseecluster B 모노파일 수송, Saipem–Subsea7 합병의 SEVEN BOREALIS 매각 변수, 그림자 선대 단속을 위한 파리 회의, 10월 컨테이너 정시율 46.6% 급락 등 오프쇼어·제재·정기선 흐름을 분석했습니다.", "stories": [{"href": "#art-granmorgu", "cat": "A · 중량물·오프쇼어", "h": "GranMorgu FPSO 선체, COSCO 통합 단계 진입", "p": "322m 선체 CMHI→COSCO 치둥 이동 — 공정률 50~75%, 2028년 첫 원유."}, {"href": "#art-kingthree", "cat": "A · 중량물·오프쇼어", "h": "KING THREE, XXL 모노파일 10기 에임스하븐 반입", "p": "Dajin 덱 카고선 처녀항해 — RWE Nordseecluster B 기초 공급."}, {"href": "#art-saipem", "cat": "A · 중량물·오프쇼어", "h": "Saipem–Subsea7, EU 승인 가시권", "p": "노르웨이 시정조치와 SEVEN BOREALIS 매각이 관건."}, {"href": "#art-paris", "cat": "C · 제재·규제", "h": "파리 회의, 그림자 선대 승선 검색 확대 논의", "p": "러시아는 자국 선적 등록 신속화로 맞대응."}, {"href": "#art-reliability", "cat": "D · 컨테이너·운하", "h": "10월 정시율 46.6%, 3년여 만의 최저", "p": "13대 선사 중 12곳 전년 대비 두 자릿수 하락."}, {"href": "#art-grimaldi", "cat": "E · 조선·신조", "h": "Grimaldi, 11,500CEU PCTC 5척 발주", "p": "최대 300톤 중량 롤링화물 적재 — 2030~31년 인도."}], "recent": [{"date": "2026-12-06", "issue": "No.330", "desc": "Shell의 사라왁 4개 가스전 FID(무인 웰헤드 플랫폼 3기)와 OKEA Bestla 조기 생산, VLCC 운임 사상 최고치 이후 33%까지 불어난 오더북, 한국 조선 3사 누적 수주 437.7억 달러, 파나마 운하 흘수 재제한과 불가리아 좌초 제재 유조선 Kairos 사태를 분석했습니다.", "url": "reports/2026-12-06.html"}, {"date": "2026-12-05", "issue": "No.329", "desc": "EU Atalanta 작전의 첫 그림자선단 유조선 승선 검색, 수입 금지를 앞둔 EU의 러시아 LNG 지불액 €103억(1~11월) 급증, 수에즈 복귀에 따른 유럽 허브·영국 내륙 물류 정체, FPSO RAIA 명명식과 Seaspan의 Ontario Shipyards 인수 등 제재·물류·조선 흐름을 분석했습니다.", "url": "reports/2026-12-05.html"}, {"date": "2026-12-04", "issue": "No.328", "desc": "MODEC의 Gato do Mato FPSO 선체 결합과 Conrad의 Mako 가스전 MOPU 개조 착수, 11월 대체연료선 발주 2년 내 최대(79척), Capital Tankers의 신조 원유선 14척 인수, Hapag-Lloyd의 2027년 1분기 수에즈 완전 복귀 전망 등을 분석했습니다.", "url": "reports/2026-12-04.html"}, {"date": "2026-12-03", "issue": "No.327", "desc": "Gearbulk의 프로젝트화물 겸용 82,000dwt Pulpmax 첫 인도와 세계 최대 케이블선 FLEEMING JENKIN 취역, 러시아 NSR 목표 상향과 한국의 북극항로 시험운항 확대, 더반항 마비에 따른 자동차 공급망 위기, 미국·로테르담 항만 사이버 공격 확산을 분석했습니다.", "url": "reports/2026-12-03.html"}]};
 const setMkt=k=>{const s=S[5];s.up=k.date;s.big=[k.issue,k.date+' 데일리 브리핑'];s.news=k.stories.slice(0,4).map(x=>x.h);s.s=k.stories.length+'개 주요 기사 · 출처 Maasmond Maritime'};setMkt(MKT);
-const dday=Math.ceil((new Date('2026-12-08T00:00:00+09:00')-Date.now())/864e5);
-S[7].big[0]=dday>0?`D-${dday}`:dday===0?'D-DAY':'출장 중/종료';
+const dday=Math.ceil((new Date('2026-12-08T00:00:00+09:00')-Date.now())/864e5),tEnd=Date.now()>new Date('2026-12-10T15:35:00+09:00');
+S[7].big[0]=dday>0?`D-${dday}`:tEnd?'종료':'출장 중';
 
 /* ===== 공통 차트 ===== */
 const ros=[];
@@ -318,10 +320,12 @@ $('#s-nb').innerHTML=hd(B.nb,'25,000 DWT Heavy Cargo Carrier · APSSE · Hull LH
 
 /* 유류 (MEPA + MEGA TRUST) */
 $('#s-fuel').innerHTML=hd(B.fuel,'MEGA PASSION 유류 성과금 · MEGA TRUST 유류 절감 · 유류 단가',1)+`
- <div class="mini" style="margin-top:0"><div><b>4.53억</b><span>MEPA 최근 집계 성과금 (78~82항차)</span></div><div><b>1.54억</b><span>MEPA 10.22 집계 성과금</span></div><div><b>1.51억</b><span>MEPA 2025 성과금</span></div><div><b>11.66억</b><span>MEGA TRUST 2026 절감액</span></div></div>
+ <div class="mini" style="margin-top:0"><div><b>6.61억</b><span>MEPA 성과금 합계 (Voy 63~83)</span></div><div><b>4.53억</b><span>기정산 · 26.06.22 / 09.16</span></div><div><b>2.07억</b><span>미정산 · 78~83항차</span></div><div><b>11.66억</b><span>MEGA TRUST 2026 절감액</span></div></div>
+ <div class="grp" style="margin-top:12px">MEPA 항차별 성과금 (백만원)</div><div class="fig" style="height:200px"><svg id="cMP"></svg></div><div class="legend"><span><i style="background:var(--blue2)"></i>항차별 성과금 (78~83항차 미정산)</span></div>
  <div class="g2" style="margin-top:12px"><div><div class="grp">MEGA TRUST 월별 유류 절감액 2026 (백만원)</div><div class="fig" style="height:200px"><svg id="cMT"></svg></div><div class="legend"><span><i style="background:var(--green2)"></i>절감</span><span><i style="background:var(--neg)"></i>초과 사용</span></div></div>
  <div><div class="grp">유류 단가 (원/리터)</div><div class="fig" style="height:200px"><svg id="cFP"></svg></div><div class="legend"><span><i style="background:var(--blue2)"></i>VLSFO</span><span><i style="background:var(--green2)"></i>LSMGO</span></div></div></div>
- <div class="note">MEPA 10.22 집계: 항해 유류량 612.3톤 · 절감 256.2톤 · 성과량 128.1톤 · 잔여 83~84항차 · 절감액은 항차 청구 단가 적용(해사지원팀 확인 필요)</div>`;
+ <div class="note">MEPA 12.02 집계: 항해 유류량 2,104.3톤 · 누적 절감 1,196.0톤 · 성과량 = 절감량 × 50% · 기정산 63~70(26.06.22, 2.99억) · 71·74~77(26.09.16, 1.54억)</div>`;
+chart($('#cMP'),(W,H)=>barSVG(W,H,MV,MEPA,{min:0,max:60,step:20,u:'백만원',c:'var(--blue2)'}));
 chart($('#cMT'),(W,H)=>barSVG(W,H,M25.slice(0,11).map(m=>W<420?m.replace('월',''):m),MT26,{min:-50,max:300,step:50,u:'백만원',c:'var(--green2)'}));
 chart($('#cFP'),(W,H)=>lineSVG(W,H,FM,[{n:'VLSFO',d:VLS,c:'var(--blue2)'},{n:'LSMGO',d:LSM,c:'var(--green2)'}],{min:500,max:2500,step:500,u:'원/L'}));
 
@@ -342,7 +346,7 @@ const MR=G+'report-market/';
 const renderMkt=k=>{$('#s-mkt').innerHTML=hd(B.mkt,`${k.issue} · ${k.date} 해운·조선업계 데일리 브리핑`,6)+`<div class="sm" style="margin:-2px 0 10px">${esc(k.summary||'')}</div>
  <div class="stories">${k.stories.map(x=>`<a class="story" href="${esc(MR+k.url+x.href)}" target="_blank" rel="noopener"><span class="c">${esc(x.cat)}</span><b>${esc(x.h)}</b><span>${esc(x.p)}</span></a>`).join('')}</div>
  <div class="grp">최근 브리핑</div><ul class="rl">${k.recent.map(r=>`<li><span class="d">${esc(r.issue)} · ${esc(r.date.slice(5))}</span><a href="${esc(MR+r.url)}" target="_blank" rel="noopener">${esc(r.desc)}</a></li>`).join('')}</ul>
- <div class="note" id="mktSrc">${esc(k.live?'시장 보고서 사이트에서 실시간 조회':'2026-12-03 스냅샷 · 배포 사이트에서는 최신 호 자동 조회')} · 기사 원문은 보고서 로그인 필요</div>`};
+ <div class="note" id="mktSrc">${esc(k.live?'시장 보고서 사이트에서 실시간 조회':'2026-12-08 스냅샷 · 배포 사이트에서는 최신 호 자동 조회')} · 기사 원문은 보고서 로그인 필요</div>`};
 renderMkt(MKT);
 (async()=>{try{if(!/github\.io$/.test(location.hostname))return;
  const L=await (await fetch('/report-market/reports.json',{cache:'no-store'})).json();const r=L[0];if(!r||r.date<=MKT.date&&r.issue===MKT.issue)return;
@@ -358,9 +362,9 @@ $('#s-org').innerHTML=hd(B.org,'주요 용선주·고객사 대표이사 및 이
  <div class="note">임원 수(등기/미등기)는 원 페이지에서 미표시 · 한화오션 이사회 의장 독립이사 전환 추진(미확정)</div>`;
 
 /* 출장 */
-$('#s-trip').innerHTML=hd(B.trip,'APSSE 조선소 방문 · 중국 허페이(合肥) · 퉁링(铜陵)',8)+`<div class="mini" style="margin-top:0"><div><b>${esc(S[7].big[0])}</b><span>출발까지</span></div><div><b>3일</b><span>12.08(화) ~ 12.10(목)</span></div><div><b>KE155/156</b><span>인천 ↔ 허페이 신차오</span></div><div><b>UTC+8</b><span>서울보다 1시간 늦음</span></div></div>
- <table style="margin-top:10px"><tbody><tr><td>방문처</td><td class="r">APSSE 조선소 (安徽港航陆海装备)</td></tr><tr><td>숙소</td><td class="r">샹그릴라 호텔 허페이 · 협의가 약 ¥200/박</td></tr><tr><td>문서</td><td class="r">Rev. R02 · 참석 인사 자료 2026.12.02 기준</td></tr></tbody></table>
- <div class="note">항공편 출발·도착 시각은 원 페이지에 미표시(--:--)</div>`;
+$('#s-trip').innerHTML=hd(B.trip,'APSSE 조선소 방문 · 중국 허페이(合肥) · 퉁링(铜陵)',8)+`<div class="mini" style="margin-top:0"><div><b>${esc(S[7].big[0])}</b><span>${dday>0?'출발까지':'진행 상태'}</span></div><div><b>3일</b><span>12.08(화) ~ 12.10(목)</span></div><div><b>KE155/156</b><span>인천 ↔ 허페이 신차오</span></div><div><b>UTC+8</b><span>서울보다 1시간 늦음</span></div></div>
+ <table style="margin-top:10px"><tbody><tr><td>방문처</td><td class="r">APSSE 조선소 (安徽港航陆海装备)</td></tr><tr><td>숙소</td><td class="r">샹그릴라 호텔 허페이 · 협의가 ¥550/박 · 체크아웃 시 일괄 결제 (¥2,200 · 약 ₩43.5만, 4인)</td></tr><tr><td>문서</td><td class="r">Rev. R02 · 참석 인사 자료 2026.12.02 기준</td></tr></tbody></table>
+ <div class="note">KE155 인천 09:00 → 허페이 11:00(현지) · KE156 허페이 12:00(현지) → 인천 15:35 · 환율 ¥1 = ₩197.55 (12.07 기준)</div>`;
 
 /* 출처 */
 const F=[['연간 용선료 청구 현황 (구글 시트)',SHEET],['신조 현황 (NB25K)',G+'NB25K/#overview'],['MEPA 유류 성과금 현황',G+'report-foc-mepa'],['세계 중량물 운반선 현황',G+'report-htv/'],['세계 해양 플랜트 지도',G+'project-map/index.html'],['중량물 운반 시장 보고서',G+'report-market/'],['고객사 정보',G+'infor-charterer/'],['해외 출장 정보',G+'infor-bt-itinerary/#flight'],['매출 현황 대시보드',G+'report-freight/']];
