@@ -37,6 +37,7 @@ header{position:sticky;top:0;z-index:20;height:58px;display:flex;align-items:cen
 .btn:focus-visible,.ses:focus-visible,.tab:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
 nav.menu{position:fixed;top:62px;right:max(2vw,14px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:none;min-width:210px;box-shadow:0 8px 30px rgba(0,0,0,.15)}
 nav.menu.on{display:block}nav.menu a{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;font-size:14px}nav.menu a:hover{background:var(--soft)}
+nav.menu a.mu{display:flex;align-items:center;gap:10px;padding:8px 10px}nav.menu a.mu b{display:block;font-size:13.5px}nav.menu a.mu small{display:block;font-size:11px;color:var(--mut)}nav.menu a.mu:hover .ub{background:var(--blue2);border-color:var(--blue2)}
 .menu-divider{height:1px;background:var(--line);margin:6px 4px}
 /* 레이아웃 */
 .app{display:grid;grid-template-columns:1fr;gap:14px;padding:14px max(2vw,14px) 30px;max-width:1720px;margin:0 auto}
@@ -176,12 +177,12 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v0.6 · 2026-12-03 확인 · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v0.7 · 2026-12-07 확인 · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis">
       <div class="card kpi" data-tip="1~11월 메가라인 청구 합계 (한화오션+삼성중공업)"><div class="l">2026 용선료 청구</div><div class="v">245.0억</div><div class="d dn">전년 동기 273.4억 대비 −10.4%<sup><a href="#n1">1</a></sup></div></div>
       <div class="card kpi" data-tip="경영관리본부 자료 기준, 실적예상 반영"><div class="l">2026E 영업이익</div><div class="v">135.5억</div><div class="d up">영업이익률 49% (25년 38%)<sup><a href="#n1">1</a></sup></div></div>
-      <div class="card kpi" data-tip="조선소 산정, 11.22주 공정표 기준"><div class="l">신조 공정률</div><div class="v">1.8%</div><div class="d">Keel Laying 12.28<sup><a href="#n2">2</a></sup></div></div>
+      <div class="card kpi" data-tip="조선소 산정, 11.29주 공정표(261129) 기준 · 전주 1.8%"><div class="l">신조 공정률</div><div class="v">2.6%</div><div class="d">Keel Laying 27.01 중순(잠정)<sup><a href="#n2">2</a></sup></div></div>
       <div class="card kpi" data-tip="Semi-Sub 59 + Deck Carrier 99"><div class="l">추적 HTV 선대</div><div class="v">158척</div><div class="d">64개 운항사<sup><a href="#n4">4</a></sup></div></div>
     </div>
     <div class="mon" id="sessions"></div>
@@ -206,6 +207,7 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const G='https://int-megaline.github.io/';
+const HUB='https://claude.ai/project/01a239b3-d563-70a3-bc24-fb9857695d03';
 const GEAR=`<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M18.02,8.53 L20.11,8.77 L20.11,11.23 L18.02,11.47 L17.30,13.22 L18.60,14.87 L16.87,16.60 L15.22,15.30 L13.47,16.02 L13.23,18.11 L10.77,18.11 L10.53,16.02 L8.78,15.30 L7.13,16.60 L5.40,14.87 L6.70,13.22 L5.98,11.47 L3.89,11.23 L3.89,8.77 L5.98,8.53 L6.70,6.78 L5.40,5.13 L7.13,3.40 L8.78,4.70 L10.53,3.98 L10.77,1.89 L13.23,1.89 L13.47,3.98 L15.22,4.70 L16.87,3.40 L18.60,5.13 L17.30,6.78 Z"/><circle cx="12" cy="10" r="2.6"/><rect x="5" y="20.2" width="14" height="2.6" rx="1.3" stroke-width="1.2"/><rect x="5.6" y="20.8" width="8.5" height="1.4" rx=".7" fill="currentColor" stroke="none"/></svg>`;
 const ub=(p)=>`<a class="ub" href="${esc(p)}" target="_blank" rel="noopener" aria-label="update — Claude에서 결과물 갱신" data-tip="update · Claude에서 결과물 갱신">${GEAR}</a>`;
 const SHEET='https://docs.google.com/spreadsheets/d/1kVC1hr6Hf81kdIj1rA-iNObXLUYaHfJBLR0wXr8EuE4/edit?gid=0#gid=0';
@@ -225,8 +227,8 @@ const MT26=[20.06,-38.15,125.16,205.59,52.64,102.24,92.98,164.89,170.37,11.15,25
 const S=[
  {id:'rev',t:'매출 현황',cat:'매출',up:'26-11 청구',url:G+'report-freight/',proj:'https://claude.ai/chat/2c05524f-7c48-4cbc-81fd-1eb763d00160',
   big:['245.0억','1~11월 청구'],m:[['전년 동기','273.4억 (−10.4%)'],['항차','40항차 · 재입항 22'],['월평균','21.3억'],['용선주','한화 129.2억 · 삼성 115.9억']],spark:TOT26,s:'2026E 영업이익 135.5억 · 이익률 49%'},
- {id:'nb',t:'신조 현황 (NB25K)',cat:'신조',up:'2026-11-26',url:G+'NB25K/#overview',proj:'https://claude.ai/chat/d35fc7f9-b425-406a-8a9c-de6b3e7c124c?artifact=ae369643-c233-4570-a03e-6be945f4c200',
-  big:['1.8%','전체 공정률'],m:[['블록 제작','4.5% · 28/127 블록'],['대금 지급','50% / USD 39.73M'],['도면 승인','32% (47/146)'],['다음','Keel Laying 12.28 (+10일)']],bar:1.8,s:'리스크: 발전기 납기 여유 8일 · Action Open 8건'},
+ {id:'nb',t:'신조 현황 (NB25K)',cat:'신조',up:'2026-12-07',url:G+'NB25K/#overview',proj:'https://claude.ai/chat/d35fc7f9-b425-406a-8a9c-de6b3e7c124c?artifact=ae369643-c233-4570-a03e-6be945f4c200',
+  big:['2.6%','전체 공정률 (▲0.8%p)'],m:[['블록 제작','6.6% · 32/127 블록'],['절단 누적','2,591톤 (▲439)'],['대금 지급','50% / USD 39.73M'],['다음','Keel Laying 27.01 중순(잠정)']],bar:2.6,s:'Keel Laying 연기 검토 — 조선소 1월 초 확정 · 3차 대금 인출 연동 순연 가능'},
  {id:'fuel',t:'MEPA 유류 성과금 현황',cat:'유류',up:'2026-10-22 집계',url:G+'report-foc-mepa',proj:'https://claude.ai/project/01a084be-b02c-75c9-bfe7-3c4a33b9d189',
   big:['4.53억','78~82항차 성과금'],m:[['2025 성과금','1.51억'],['잔여 항차','83~84 (2항차)'],['성과량 기준','절감량의 50%'],['MEGA TRUST 절감','11.66억 (2026)']],s:'성과량 산정: 항해 기준 유류량 대비 절감분'},
  {id:'htv',t:'세계 중량물 운반선 현황',cat:'경쟁사',up:'2026-08-26',url:G+'report-htv/',proj:'https://claude.ai/project/01a01e38-a177-7362-899e-091b36ae8ecb',
@@ -299,20 +301,20 @@ chart($('#cPL'),(W,H)=>{const p={l:36,r:6,t:14,b:24},n=PL.y.length,bw=(W-p.l-p.r
   g+=`<text x="${x0+w}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mut)">${W<380?l.replace(' 목표','T'):l}</text>`});return g});
 
 /* 신조 */
-const T=[['계약 체결','2026.03.25','done'],['Novation','2026.08.14','done'],['Steel Cutting','2026.08.19','done'],['Loan/BBCHP','2026.08.28','done'],['Keel Laying','2026.12.28','now','원 일정 12.18 → +10일'],['Launching','2027.08.23','','원 일정 07.16 → +38일'],['Sea Trial','2027.11.12','','조선소 계획 11.30, 확인 필요'],['Delivery','2027.12.28','','계약 기준일 유지']];
-const PAY=[['1차 계약금','11.92M','30%','2026.04.17','지급완료'],['2차 Steel Cutting','7.95M','20%','2026.09.22','인출완료'],['3차 Keel Laying','7.95M','20%','2026.12.28','예정'],['4차 Launching','7.95M','20%','2027.08.23','예정'],['잔금 Delivery','3.97M','10%','2027.12.28','예정']];
-$('#s-nb').innerHTML=hd(B.nb,'25,000 DWT Heavy Cargo Carrier · APSSE · Hull LH2603-25000-001',2)+`
+const T=[['계약 체결','2026.03.25','done'],['Novation','2026.08.14','done'],['Steel Cutting','2026.08.19','done'],['Loan/BBCHP','2026.08.28','done'],['Keel Laying','2027.01 중순','now','원 일정 12.18 → 12.28 → 27.01 중순(잠정) · 조선소 1월 초 확정 예정'],['Launching','2027.08.23','','원 일정 07.16 → +38일'],['Sea Trial','2027.11.12','','조선소 계획 11.30, 확인 필요'],['Delivery','2027.12.28','','계약 기준일 유지']];
+const PAY=[['1차 계약금','11.92M','30%','2026.04.17','지급완료'],['2차 Steel Cutting','7.95M','20%','2026.09.22','인출완료'],['3차 Keel Laying','7.95M','20%','2027.01 중순','순연 가능'],['4차 Launching','7.95M','20%','2027.08.23','예정'],['잔금 Delivery','3.97M','10%','2027.12.28','예정']];
+$('#s-nb').innerHTML=hd(B.nb,'25,000 DWT Heavy Cargo Carrier · APSSE · Hull LH2603-25000-001 · 2026.12.07 업데이트',2)+`
  <div class="g2"><div>
-  <div class="pr"><span>전체 공정</span><div class="bar" data-tip="전주 1.3% → 1.8%"><span style="width:1.8%"></span></div><b>1.8%</b></div>
-  <div class="pr"><span>블록 제작</span><div class="bar" data-tip="착수 28/127 블록"><span style="width:4.5%"></span></div><b>4.5%</b></div>
+  <div class="pr"><span>전체 공정</span><div class="bar" data-tip="전주 1.8% → 2.6% (▲0.8%p)"><span style="width:2.6%"></span></div><b>2.6%</b></div>
+  <div class="pr"><span>블록 제작</span><div class="bar" data-tip="착수 32/127 블록 (H13 추가) · 전주 4.5%"><span style="width:6.6%"></span></div><b>6.6%</b></div>
   <div class="pr"><span>도면 제출</span><div class="bar" data-tip="87/146건"><span style="width:60%;background:var(--green)"></span></div><b>60%</b></div>
   <div class="pr"><span>도면 승인</span><div class="bar" data-tip="47/146건"><span style="width:32%;background:var(--green)"></span></div><b>32%</b></div>
   <div class="pr"><span>대금 지급</span><div class="bar" data-tip="USD 39,725,000 중 50%"><span style="width:50%;background:var(--green)"></span></div><b>50%</b></div>
-  <div class="mini"><div><b>7,076t</b><span>강재 입고 누적</span></div><div><b>2,152t</b><span>절단 누적</span></div></div>
+  <div class="mini"><div><b>7,076t</b><span>강재 입고 누적</span></div><div><b>2,591t</b><span>절단 누적 (▲439)</span></div><div><b>27개</b><span>계획 대비 지연 블록</span></div></div>
  </div><div><ul class="tl">${T.map(([n,d,c,t])=>`<li class="${c}"${t?` data-tip="${esc(t)}"`:''}><b class="m"></b><span>${esc(n)}</span><span class="dt">${esc(d)}</span></li>`).join('')}</ul></div></div>
  <div class="grp">대금 지급 일정 (USD)</div>
  <table><thead><tr><th>구분</th><th class="r">금액</th><th class="r">비율</th><th class="r">일정</th><th class="r">상태</th></tr></thead><tbody>${PAY.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td><td class="r">${r[3]}</td><td class="r">${esc(r[4])}</td></tr>`).join('')}</tbody></table>
- <div class="note">주요 리스크: H01 블록 업체 Kick-out · H03B&C 오조립 NCR · 발전기 납기(08.15)와 Launching 여유 8일 · Action Plan 30건 중 Open 8건</div>`;
+ <div class="note">12.07 업데이트(WN48 · 공정표 261129 · Action Plan 261203) — Keel Laying 2027.01 중순 잠정 연기, 조선소 1월 초 확정 · H03 P&S·B&C 완료일 잠정(12.09~10, 곡면부 난이도) · H01 P&S Slipway 미확정 · Main Engine 12.03 상해 도착 → Tongling 보세창고 입고 예정 · Action Plan 32건 중 Open 4 · Delay 4 · Done 24 · 설계·금융은 11.05 기준 유지</div>`;
 
 /* 유류 (MEPA + MEGA TRUST) */
 $('#s-fuel').innerHTML=hd(B.fuel,'MEGA PASSION 유류 성과금 · MEGA TRUST 유류 절감 · 유류 단가',1)+`
@@ -366,7 +368,7 @@ $('#fnl').innerHTML=F.map(([t,u],i)=>`<li id="n${i+1}">${esc(t)} — <a href="${
 document.querySelectorAll('sup a').forEach(a=>a.addEventListener('click',()=>{$('#src').open=true}));
 
 /* 메뉴 */
-$('#menuPanel').innerHTML=S.map(s=>`<a href="#s-${s.id}" data-go="s-${s.id}">${esc(s.t)}</a>`).join('')+'<a href="#src">출처</a>';
+$('#menuPanel').innerHTML=`<a class="mu" href="${HUB}" target="_blank" rel="noopener"><span class="ub" aria-hidden="true">${GEAR}</span><span><b>대시보드 update</b><small>Claude 프로젝트 · Total dashboard</small></span></a><div class="menu-divider"></div>`+S.map(s=>`<a href="#s-${s.id}" data-go="s-${s.id}">${esc(s.t)}</a>`).join('')+'<a href="#src">출처</a>';
 
 /* 카드 → 상세 이동 */
 const isWide=()=>matchMedia('(min-width:1100px) and (orientation:landscape)').matches;

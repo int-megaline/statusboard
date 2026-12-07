@@ -1,5 +1,5 @@
 /* Megaline statusboard service worker — 화면 셸 캐시, 페이지는 네트워크 우선 */
-const CACHE = 'mg-statusboard-v0.6';
+const CACHE = 'mg-statusboard-v0.7';
 const SHELL = ['./', 'index.html', 'auth-gate.css', 'auth-gate.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.ico'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
