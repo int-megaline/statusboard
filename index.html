@@ -115,6 +115,7 @@ h2{font:700 15.5px/1.3 "Noto Sans KR";margin:0}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th{text-align:left;font-weight:600;color:var(--mut);font-size:11.5px;border-bottom:1px solid var(--line);padding:6px}
 td{padding:6px;border-bottom:1px solid var(--line)}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kvt{table-layout:fixed}.kvt td:first-child{width:64px;white-space:nowrap;color:var(--mut)}.kvt td.r{white-space:normal;overflow-wrap:anywhere;word-break:keep-all;line-height:1.5}
 .org{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .oc{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft)}.oc .nm{font-weight:700;margin-bottom:6px}
 .note{font-size:11px;color:var(--mut);margin-top:8px}
@@ -177,7 +178,7 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v0.8 · 2026-12-08 확인 · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v0.8.1 · 2026-12-08 확인 · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis">
       <div class="card kpi" data-tip="1~11월 메가라인 청구 합계 (한화오션+삼성중공업)"><div class="l">2026 용선료 청구</div><div class="v">245.0억</div><div class="d dn">전년 동기 273.4억 대비 −10.4%<sup><a href="#n1">1</a></sup></div></div>
@@ -363,7 +364,7 @@ $('#s-org').innerHTML=hd(B.org,'주요 용선주·고객사 대표이사 및 이
 
 /* 출장 */
 $('#s-trip').innerHTML=hd(B.trip,'APSSE 조선소 방문 · 중국 허페이(合肥) · 퉁링(铜陵)',8)+`<div class="mini" style="margin-top:0"><div><b>${esc(S[7].big[0])}</b><span>${dday>0?'출발까지':'진행 상태'}</span></div><div><b>3일</b><span>12.08(화) ~ 12.10(목)</span></div><div><b>KE155/156</b><span>인천 ↔ 허페이 신차오</span></div><div><b>UTC+8</b><span>서울보다 1시간 늦음</span></div></div>
- <table style="margin-top:10px"><tbody><tr><td>방문처</td><td class="r">APSSE 조선소 (安徽港航陆海装备)</td></tr><tr><td>숙소</td><td class="r">샹그릴라 호텔 허페이 · 협의가 ¥550/박 · 체크아웃 시 일괄 결제 (¥2,200 · 약 ₩43.5만, 4인)</td></tr><tr><td>문서</td><td class="r">Rev. R02 · 참석 인사 자료 2026.12.02 기준</td></tr></tbody></table>
+ <table class="kvt" style="margin-top:10px"><tbody><tr><td>방문처</td><td class="r">APSSE 조선소 (安徽港航陆海装备)</td></tr><tr><td>숙소</td><td class="r">샹그릴라 호텔 허페이 · 협의가 ¥550/박 · 체크아웃 시 일괄 결제 (¥2,200 · 약 ₩43.5만, 4인)</td></tr><tr><td>문서</td><td class="r">Rev. R02 · 참석 인사 자료 2026.12.02 기준</td></tr></tbody></table>
  <div class="note">KE155 인천 09:00 → 허페이 11:00(현지) · KE156 허페이 12:00(현지) → 인천 15:35 · 환율 ¥1 = ₩197.55 (12.07 기준)</div>`;
 
 /* 출처 */
