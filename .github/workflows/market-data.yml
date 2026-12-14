@@ -1,16 +1,25 @@
 # 환율(하나은행 고시) · LSFO(Ship & Bunker) 자동 수집 → data/market.json 커밋
-# 평일 08:30~20:55(KST) 10분 간격, 그 외 시간·주말 3시간 간격 (GitHub 스케줄은 수 분 지연될 수 있음)
+#
+# GitHub 예약 실행(schedule)은 수 시간씩 누락되는 일이 잦아, 한 번 시작된 실행이
+# 약 5시간 40분 동안 스스로 반복 수집하고 종료 직전 다음 실행을 직접 이어 붙이는 구조로 운영.
+#   - 평일 KST 08:00~20:59 : 10분 간격 / 그 외·주말 : 30분 간격
+#   - 값 변동이 없어도 25분마다 확인 시각(checkedAt)만 기록 → 화면 '지연' 오판 방지
+#   - schedule 은 체인이 끊겼을 때 다시 살리는 백업 용도 (동시 실행은 concurrency 로 1개만 유지)
 name: market-data
 
 on:
   schedule:
-    - cron: '*/10 23 * * 0-4'   # KST 08:00~08:59 (월~금)
-    - cron: '*/10 0-11 * * 1-5' # KST 09:00~20:59 (월~금)
-    - cron: '17 */3 * * *'      # 상시 3시간 간격 (주말·야간 재고시·LSFO 반영)
-  workflow_dispatch: {}
+    - cron: '7 */2 * * *'       # 백업 재기동 (2시간 간격) — 실행 중이면 대기열 1건만 유지
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: '반복 수집 유지 시간(분)'
+        required: false
+        default: '340'
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: market-data
@@ -19,25 +28,39 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Collect market data
-        run: node scripts/collect-market.mjs
-      - name: Commit if changed
+      - name: Collect loop
+        env:
+          MINUTES: ${{ inputs.minutes || '340' }}
         run: |
-          if git diff --quiet -- data/market.json; then
-            echo "no change"; exit 0
-          fi
           git config user.name  "megaline-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/market.json
-          git commit -m "data: market $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST"
-          for i in 1 2 3; do
-            git pull --rebase --quiet origin "${GITHUB_REF_NAME}" && git push --quiet && exit 0
-            sleep 5
+          END=$(( $(date +%s) + MINUTES * 60 ))
+          while :; do
+            git pull --rebase --quiet origin "${GITHUB_REF_NAME}" || true
+            node scripts/collect-market.mjs || echo "::warning::수집 실패 — 다음 주기에 재시도"
+            if ! git diff --quiet -- data/market.json; then
+              git add data/market.json
+              git commit -q -m "data: market $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST"
+              for i in 1 2 3; do
+                git pull --rebase --quiet origin "${GITHUB_REF_NAME}" && git push --quiet && break
+                sleep 5
+              done
+            fi
+            # 다음 주기: 평일 KST 08~20시 10분, 그 외 30분
+            H=$(TZ=Asia/Seoul date +%-H); D=$(TZ=Asia/Seoul date +%u)
+            if [ "$D" -le 5 ] && [ "$H" -ge 8 ] && [ "$H" -le 20 ]; then STEP=600; else STEP=1800; fi
+            NOW=$(date +%s)
+            [ $(( NOW + STEP )) -ge "$END" ] && break
+            sleep "$STEP"
           done
-          exit 1
+      - name: Chain next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run market-data.yml --ref "${GITHUB_REF_NAME}" || echo "::warning::다음 실행 예약 실패 — 백업 schedule 이 재기동"

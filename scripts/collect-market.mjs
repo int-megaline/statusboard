@@ -122,8 +122,11 @@ async function main() {
   // 데이터가 바뀐 경우에만 updatedAt 갱신 (워크플로는 diff 있을 때만 커밋)
   const sig = o => JSON.stringify({ fx: o.fx && [o.fx.date, o.fx.round], oil: o.oil && [o.oil.date, o.oil.sg?.vlsfo] });
   const changed = sig(out) !== sig(prev);
-  if (!changed && prev.updatedAt) { console.log('변동 없음 —', sig(out), errors.join(' / ')); if (errors.length) process.exitCode = 0; return; }
-  out.updatedAt = new Date().toISOString();
+  // 값 변동이 없어도 확인 시각(heartbeat)은 HEARTBEAT 간격마다 기록 → 화면의 '지연' 오판 방지
+  const HEARTBEAT = 25 * 60e3;
+  const fresh = prev.checkedAt && Date.now() - Date.parse(prev.checkedAt) < HEARTBEAT;
+  if (!changed && prev.updatedAt && fresh) { console.log('변동 없음(기록 생략) —', sig(out), errors.join(' / ')); return; }
+  out.updatedAt = changed || !prev.updatedAt ? new Date().toISOString() : prev.updatedAt;
   await mkdir(new URL('../data/', import.meta.url), { recursive: true });
   await writeFile(OUT, JSON.stringify(out) + '\n');
   console.log('갱신 —', sig(out), errors.length ? '경고: ' + errors.join(' / ') : '');

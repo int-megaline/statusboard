@@ -46,6 +46,7 @@ nav.menu a.mu{display:flex;align-items:center;gap:10px;padding:8px 10px}nav.menu
 .mt .k i{font:600 9.5px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:0 6px;color:var(--mut)}
 .mt .k i.live{color:var(--green2);border-color:var(--green2)}
 .mt .k i.warn{color:var(--warn);border-color:var(--warn)}
+.mt .k i.off{color:var(--mut);border-color:var(--mut)}
 .mstrip .sync{font:inherit;font-size:10.5px;color:var(--mut);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted}
 .mstrip .note a{color:inherit}
 .mt .v{font:700 clamp(17px,1.45vw,21px)/1.2 "Public Sans";font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -201,7 +202,7 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v0.9.1 · 2026-12-14 확인 · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v0.9.2 · 2026-12-15 확인 · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis">
       <div class="card kpi" data-tip="1~11월 메가라인 청구 합계 (한화오션+삼성중공업)"><div class="l">2026 용선료 청구</div><div class="v">245.0억</div><div class="d dn">전년 동기 273.4억 대비 −10.4%<sup><a href="#n1">1</a></sup></div></div>
@@ -443,7 +444,14 @@ menu.addEventListener('click',()=>menu.classList.remove('on'));
 const $=s=>document.getElementById(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SRC=['data/market.json','https://raw.githubusercontent.com/int-megaline/statusboard/main/data/market.json'];
-const POLL=5*60e3, STALE=45*60e3;
+const POLL=5*60e3;
+/* 배지 기준 — 환율: 평일 KST 08~21시 수집 10분 주기(허용 25분), 그 외 30분 주기(허용 75분) · 주말은 하나은행 고시 없음 → 휴장
+   LSFO: Ship & Bunker 일간 가격 → 최근 2영업일 이내 가격이면 일간, 그보다 오래되면 지연 */
+const kst=t=>new Date(t+9*3600e3);
+const bizHour=t=>{const k=kst(t),d=k.getUTCDay(),h=k.getUTCHours();return d>=1&&d<=5&&h>=8&&h<21};
+const weekend=t=>{const d=kst(t).getUTCDay();return d===0||d===6};
+const bizDaysSince=iso=>{let n=0,k=kst(Date.now());k.setUTCHours(0,0,0,0);const tg=Date.parse(iso+'T00:00:00Z');if(!isFinite(tg))return 99;
+ while(k.getTime()>tg&&n<30){k.setUTCDate(k.getUTCDate()-1);const d=k.getUTCDay();if(d&&d<6)n++}return n};
 /* 오프라인·최초 접속용 스냅샷 (2026-12-14 11:43 하나은행 178회차 / Ship & Bunker 12-11) */
 const SNAP={"schema":1,"sources":{"fx":"https://biz.kebhana.com/foex/rate/index.do?menuItemId=wcfxd740_101i","oil":"https://shipandbunker.com/prices"},"fx":{"date":"2026-12-14","round":178,"noticedAt":"2026-12-14 11:43:03","rates":{"USD":{"base":1321,"cashBuy":1344.11,"cashSell":1297.89,"ttSend":1333.9,"ttRecv":1308.1,"usdRate":1},"EUR":{"base":1424.5,"cashBuy":1452.84,"cashSell":1396.16,"ttSend":1438.74,"ttRecv":1410.26,"usdRate":1.0783},"CNY":{"base":197.59,"cashBuy":207.46,"cashSell":187.72,"ttSend":199.56,"ttRecv":195.62,"usdRate":0.1496}},"daily":[{"d":"2026-11-09","USD":1342,"EUR":1505.99,"CNY":201.22},{"d":"2026-11-10","USD":1344.5,"EUR":1501.2,"CNY":201.37},{"d":"2026-11-11","USD":1337.5,"EUR":1483.96,"CNY":200.43},{"d":"2026-11-12","USD":1336,"EUR":1477.08,"CNY":200.21},{"d":"2026-11-13","USD":1338,"EUR":1475.01,"CNY":200.49},{"d":"2026-11-16","USD":1336.5,"EUR":1470.15,"CNY":200.51},{"d":"2026-11-17","USD":1335.5,"EUR":1468.78,"CNY":200.33},{"d":"2026-11-18","USD":1334,"EUR":1464.27,"CNY":200.03},{"d":"2026-11-19","USD":1335.5,"EUR":1464.91,"CNY":199.51},{"d":"2026-11-20","USD":1345,"EUR":1476.14,"CNY":201.5},{"d":"2026-11-23","USD":1342.5,"EUR":1463.73,"CNY":201.38},{"d":"2026-11-24","USD":1342.5,"EUR":1472.05,"CNY":201.43},{"d":"2026-11-25","USD":1345.5,"EUR":1476.96,"CNY":201.83},{"d":"2026-11-26","USD":1344,"EUR":1474.37,"CNY":201.79},{"d":"2026-11-27","USD":1337.5,"EUR":1463.29,"CNY":200.96},{"d":"2026-11-30","USD":1327,"EUR":1444.24,"CNY":199.49},{"d":"2026-12-01","USD":1329,"EUR":1443.29,"CNY":199.4},{"d":"2026-12-02","USD":1327.5,"EUR":1438.55,"CNY":199.23},{"d":"2026-12-03","USD":1321,"EUR":1428.33,"CNY":198.34},{"d":"2026-12-04","USD":1321,"EUR":1429.52,"CNY":198.16},{"d":"2026-12-07","USD":1313,"EUR":1427.17,"CNY":196.93},{"d":"2026-12-08","USD":1320,"EUR":1434.05,"CNY":197.76},{"d":"2026-12-09","USD":1319.5,"EUR":1437.27,"CNY":197.67},{"d":"2026-12-10","USD":1331.5,"EUR":1433.09,"CNY":199.22},{"d":"2026-12-11","USD":1327.5,"EUR":1431.51,"CNY":198.54},{"d":"2026-12-14","USD":1321,"EUR":1424.5,"CNY":197.59}],"intraday":[]},"oil":{"date":"2026-12-11","sg":{"asOf":"Dec 11","vlsfo":780.5,"chg":-42,"period":"Sep 14 – Dec 11","high":1019.5,"spread":239,"low":780.5,"hsfo":570.5,"hsfoChg":-22,"mgo":970,"mgoChg":-40.5,"trend":[915.5,918.5,914.5,895,889.5,868,876.5,866.5,878,898,905.5,898,890,907,907,923.5,924,931,945,946,955,969.5,992,998,1002,1013.5,1004,990,992,1004.5,1009.5,1004.5,1013.5,1015,1019.5,1007.5,970.5,940,888.5,892,897,853.5,852.5,848.5,852.5,847,834,830,822.5,803.5,800.5,784.5,787,798.5,809.5,809,802.5,811,804.5,795,797.5,790,797.5,795.5,780.5]},"g20":{"asOf":"Dec 11","vlsfo":789,"chg":-18.5,"period":"Sep 14 – Dec 11","high":953,"spread":164,"low":789,"hsfo":625,"hsfoChg":-10.5,"mgo":1213.5,"mgoChg":-26.5,"trend":[875.5,875.5,876,868,860.5,840.5,845,848,868,879,885,878,867,877,876.5,886,886.5,891,901.5,907,904,911.5,922,920.5,922,930.5,941,934,941,947.5,953,937,939.5,940,947.5,934,910,888.5,853.5,865.5,863.5,833.5,835.5,834.5,843,840,823,820,816,833,831.5,800,801.5,810.5,815.5,818,811,819,812,804,805,794.5,799,797,789]},"hist":[{"d":"2026-12-11","sg":780.5,"g20":789}]},"checkedAt":"2026-12-14T02:44:00.000Z","errors":[],"updatedAt":"2026-12-14T02:44:00.000Z"};
 const fmt=(v,dp)=>Number(v).toLocaleString('ko-KR',{minimumFractionDigits:dp,maximumFractionDigits:dp});
@@ -452,10 +460,16 @@ const spark=(d,c)=>{if(!d||d.length<2)return '';const W=72,H=34,mn=Math.min(...d
 const chg=(a,b,dp)=>{if(b==null||!isFinite(b))return '<span class="c">–</span>';const d=a-b,p=d/b*100,s=d>0?'▲':d<0?'▼':'–',cl=d>0?'up':d<0?'dn':'';return `<span class="c ${cl}">${s} ${fmt(Math.abs(d),dp)} (${p>=0?'+':''}${p.toFixed(2)}%)</span>`};
 const hm=t=>String(t||'').slice(11,16);
 let last=null;
-function badge(j,from){if(from==='snap')return ['','SNAP'];const age=Date.now()-Date.parse(j.checkedAt||j.updatedAt||0);
- return age<STALE?['live','LIVE']:['warn','지연']}
+function badge(j,from,kind){if(from==='snap')return ['','SNAP',`내장 스냅샷 표시 중 — 서버 데이터 연결 시 자동 전환`];
+ const now=Date.now(),ck=Date.parse(j.checkedAt||j.updatedAt||0),age=now-ck,min=Math.round(age/60e3);
+ if(kind==='oil'){const o=j.oil||{},n=bizDaysSince(o.date);
+  return n<=2&&age<3*3600e3?['live','일간',`Ship & Bunker 일간 가격(${o.date} 기준) · 하루 1회 갱신 · 수집 확인 ${min}분 전`]:['warn','지연',`가격 기준일 ${o.date} (${n}영업일 경과) 또는 수집 확인 ${min}분 전 — 자동 수집 점검 필요`]}
+ const lim=bizHour(now)?25*60e3:75*60e3;
+ if(age>=lim)return ['warn','지연',`마지막 수집 확인 ${min}분 전 — 허용 ${lim/60e3}분 초과, 자동 수집 점검 필요`];
+ if(weekend(now))return ['off','휴장',`주말 — 하나은행 고시 없음, 마지막 고시값 표시 · 수집 확인 ${min}분 전`];
+ return ['live','LIVE',`하나은행 고시 자동 수집 정상 · ${bizHour(now)?'10':'30'}분 주기 · 확인 ${min}분 전`]}
 function render(j,from){
- const fx=j.fx,o=j.oil,[bc,bt]=badge(j,from);
+ const fx=j.fx,o=j.oil,[bc,bt,bx]=badge(j,from,'fx'),[oc,ot,ox]=badge(j,from,'oil');
  if(fx){
   // 일별 종가(당일은 최신 회차) → 스파크라인, 전 영업일 종가 대비 변동
   const D=fx.daily.filter(r=>r.d<=fx.date).slice(-22),cur=D[D.length-1],prv=D[D.length-2]||null;
@@ -468,13 +482,13 @@ function render(j,from){
    ['fx-eurkrw','EUR/원','EUR',2,'원',S.EUR,`송금 보낼 때 ${fmt(R.EUR.ttSend,2)} · 받을 때 ${fmt(R.EUR.ttRecv,2)} · 현찰 살 때 ${fmt(R.EUR.cashBuy,2)} · 팔 때 ${fmt(R.EUR.cashSell,2)}`]];
   for(const [id,k,key,dp,unit,arr,tx] of T){
    const v=arr[arr.length-1],pv=arr.length>1?arr[arr.length-2]:null;
-   $(id).innerHTML=`<div class="k">${k}<i class="${bc}">${bt}</i><sup><a href="#n10">10</a></sup></div><div class="v">${fmt(v,dp)}<small>${unit}</small></div>${chg(v,pv,dp)}<div class="sk">${spark(arr,'var(--blue2)')}</div>`;
-   $(id).dataset.tip=`${k} 매매기준율 ${fmt(v,dp)}${unit} · 하나은행 ${fx.date} ${fx.round}회차 (${hm(fx.noticedAt)} 고시) · 전 영업일(${prv?prv.d:'-'}) 종가 대비 · ${tx} · 그래프: 최근 ${arr.length}영업일 종가 ${fmt(Math.min(...arr),dp)}~${fmt(Math.max(...arr),dp)}`}
+   $(id).innerHTML=`<div class="k">${k}<i class="${bc}" title="${esc(bx)}">${bt}</i><sup><a href="#n10" title="출처 각주 10 — 하나은행 고시환율">10</a></sup></div><div class="v">${fmt(v,dp)}<small>${unit}</small></div>${chg(v,pv,dp)}<div class="sk">${spark(arr,'var(--blue2)')}</div>`;
+   $(id).dataset.tip=`${k} 매매기준율 ${fmt(v,dp)}${unit} · 하나은행 ${fx.date} ${fx.round}회차 (${hm(fx.noticedAt)} 고시) · 전 영업일(${prv?prv.d:'-'}) 종가 대비 · ${tx} · 그래프: 최근 ${arr.length}영업일 종가 ${fmt(Math.min(...arr),dp)}~${fmt(Math.max(...arr),dp)} · 상태 [${bt}] ${bx} · 출처 각주 10`}
   $('fxNote').innerHTML=`환율: 하나은행 매매기준율 ${esc(fx.date)} ${esc(fx.round)}회차 ${esc(hm(fx.noticedAt))} 고시`}
  if(o&&o.sg){const s=o.sg,g=o.g20,krw=fx?fx.rates.USD.base:null;
   const tr=(s.trend&&s.trend.length>1)?s.trend:(o.hist||[]).map(r=>r.sg);
-  $('oil-vlsfo').innerHTML=`<div class="k">LSFO · 싱가포르<i class="${bc}">${bt}</i><sup><a href="#n11">11</a></sup></div><div class="v">$${fmt(s.vlsfo,2)}<small>/mt VLSFO</small></div>${chg(s.vlsfo,s.vlsfo-s.chg,2)}<div class="sk">${spark(tr,'var(--green2)')}</div>`;
-  $('oil-vlsfo').dataset.tip=`싱가포르 VLSFO(0.5%S) $${fmt(s.vlsfo,2)}/mt · ${o.date} 기준(전 거래일 대비 ${s.chg>0?'+':''}${fmt(s.chg,2)})`+(krw?` · 원화 환산 약 ${fmt(s.vlsfo*krw/10000,1)}만원/톤`:'')+` · HSFO $${fmt(s.hsfo,2)} · MGO $${fmt(s.mgo,2)}`+(g?` · 글로벌 20개 항 평균 VLSFO $${fmt(g.vlsfo,2)}`:'')+` · 그래프: ${esc(s.period||'최근 3개월')} 추이(고 $${fmt(s.high,2)} / 저 $${fmt(s.low,2)})`;
+  $('oil-vlsfo').innerHTML=`<div class="k">LSFO · 싱가포르<i class="${oc}" title="${esc(ox)}">${ot}</i><sup><a href="#n11" title="출처 각주 11 — Ship & Bunker">11</a></sup></div><div class="v">$${fmt(s.vlsfo,2)}<small>/mt VLSFO</small></div>${chg(s.vlsfo,s.vlsfo-s.chg,2)}<div class="sk">${spark(tr,'var(--green2)')}</div>`;
+  $('oil-vlsfo').dataset.tip=`싱가포르 VLSFO(0.5%S) $${fmt(s.vlsfo,2)}/mt · ${o.date} 기준(전 거래일 대비 ${s.chg>0?'+':''}${fmt(s.chg,2)})`+(krw?` · 원화 환산 약 ${fmt(s.vlsfo*krw/10000,1)}만원/톤`:'')+` · HSFO $${fmt(s.hsfo,2)} · MGO $${fmt(s.mgo,2)}`+(g?` · 글로벌 20개 항 평균 VLSFO $${fmt(g.vlsfo,2)}`:'')+` · 그래프: ${esc(s.period||'최근 3개월')} 추이(고 $${fmt(s.high,2)} / 저 $${fmt(s.low,2)}) · 상태 [${ot}] ${ox} · 출처 각주 11`;
   $('oilNote').innerHTML=`LSFO: Ship & Bunker ${esc(o.date)} 기준`}
  const ck=j.checkedAt?new Date(j.checkedAt):null;
  $('syncNote').innerHTML=`${from==='snap'?'스냅샷 표시 중 — 서버 연결 시 자동 전환':'자동 수집'+(ck?` · 확인 ${ck.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'})}`:'')} · 5분마다 재조회`;
