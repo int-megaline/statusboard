@@ -202,13 +202,13 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v0.9.2 · 2026-12-15 확인 · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v0.9.3 · 2026-12-15 확인 · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis">
-      <div class="card kpi" data-tip="1~11월 메가라인 청구 합계 (한화오션+삼성중공업)"><div class="l">2026 용선료 청구</div><div class="v">245.0억</div><div class="d dn">전년 동기 273.4억 대비 −10.4%<sup><a href="#n1">1</a></sup></div></div>
-      <div class="card kpi" data-tip="경영관리본부 자료 기준, 실적예상 반영"><div class="l">2026E 영업이익</div><div class="v">135.5억</div><div class="d up">영업이익률 49% (25년 38%)<sup><a href="#n1">1</a></sup></div></div>
-      <div class="card kpi" data-tip="조선소 산정, 11.29주 공정표(261129) 기준 · 전주 1.8%"><div class="l">신조 공정률</div><div class="v">2.6%</div><div class="d">Keel Laying 27.01 중순(잠정)<sup><a href="#n2">2</a></sup></div></div>
-      <div class="card kpi" data-tip="Semi-Sub 59 + Deck Carrier 99"><div class="l">추적 HTV 선대</div><div class="v">158척</div><div class="d">64개 운항사<sup><a href="#n4">4</a></sup></div></div>
+      <div class="card kpi"><div class="l">2026 용선료 청구</div><div class="v">245.0억</div><div class="d dn">전년 동기 273.4억 대비 −10.4%<sup><a href="#n1">1</a></sup></div></div>
+      <div class="card kpi"><div class="l">2026E 영업이익</div><div class="v">135.5억</div><div class="d up">영업이익률 49% (25년 38%)<sup><a href="#n1">1</a></sup></div></div>
+      <div class="card kpi"><div class="l">신조 공정률</div><div class="v">2.6%</div><div class="d">Keel Laying 27.01 중순(잠정)<sup><a href="#n2">2</a></sup></div></div>
+      <div class="card kpi"><div class="l">추적 HTV 선대</div><div class="v">158척</div><div class="d">64개 운항사<sup><a href="#n4">4</a></sup></div></div>
     </div>
     <div class="mon" id="sessions"></div>
   </div>
@@ -482,13 +482,13 @@ function render(j,from){
    ['fx-eurkrw','EUR/원','EUR',2,'원',S.EUR,`송금 보낼 때 ${fmt(R.EUR.ttSend,2)} · 받을 때 ${fmt(R.EUR.ttRecv,2)} · 현찰 살 때 ${fmt(R.EUR.cashBuy,2)} · 팔 때 ${fmt(R.EUR.cashSell,2)}`]];
   for(const [id,k,key,dp,unit,arr,tx] of T){
    const v=arr[arr.length-1],pv=arr.length>1?arr[arr.length-2]:null;
-   $(id).innerHTML=`<div class="k">${k}<i class="${bc}" title="${esc(bx)}">${bt}</i><sup><a href="#n10" title="출처 각주 10 — 하나은행 고시환율">10</a></sup></div><div class="v">${fmt(v,dp)}<small>${unit}</small></div>${chg(v,pv,dp)}<div class="sk">${spark(arr,'var(--blue2)')}</div>`;
-   $(id).dataset.tip=`${k} 매매기준율 ${fmt(v,dp)}${unit} · 하나은행 ${fx.date} ${fx.round}회차 (${hm(fx.noticedAt)} 고시) · 전 영업일(${prv?prv.d:'-'}) 종가 대비 · ${tx} · 그래프: 최근 ${arr.length}영업일 종가 ${fmt(Math.min(...arr),dp)}~${fmt(Math.max(...arr),dp)} · 상태 [${bt}] ${bx} · 출처 각주 10`}
+   $(id).innerHTML=`<div class="k">${k}<i class="${bc}">${bt}</i><sup><a href="#n10">10</a></sup></div><div class="v">${fmt(v,dp)}<small>${unit}</small></div>${chg(v,pv,dp)}<div class="sk">${spark(arr,'var(--blue2)')}</div>`;
+   $(id).removeAttribute('data-tip')}
   $('fxNote').innerHTML=`환율: 하나은행 매매기준율 ${esc(fx.date)} ${esc(fx.round)}회차 ${esc(hm(fx.noticedAt))} 고시`}
  if(o&&o.sg){const s=o.sg,g=o.g20,krw=fx?fx.rates.USD.base:null;
   const tr=(s.trend&&s.trend.length>1)?s.trend:(o.hist||[]).map(r=>r.sg);
-  $('oil-vlsfo').innerHTML=`<div class="k">LSFO · 싱가포르<i class="${oc}" title="${esc(ox)}">${ot}</i><sup><a href="#n11" title="출처 각주 11 — Ship & Bunker">11</a></sup></div><div class="v">$${fmt(s.vlsfo,2)}<small>/mt VLSFO</small></div>${chg(s.vlsfo,s.vlsfo-s.chg,2)}<div class="sk">${spark(tr,'var(--green2)')}</div>`;
-  $('oil-vlsfo').dataset.tip=`싱가포르 VLSFO(0.5%S) $${fmt(s.vlsfo,2)}/mt · ${o.date} 기준(전 거래일 대비 ${s.chg>0?'+':''}${fmt(s.chg,2)})`+(krw?` · 원화 환산 약 ${fmt(s.vlsfo*krw/10000,1)}만원/톤`:'')+` · HSFO $${fmt(s.hsfo,2)} · MGO $${fmt(s.mgo,2)}`+(g?` · 글로벌 20개 항 평균 VLSFO $${fmt(g.vlsfo,2)}`:'')+` · 그래프: ${esc(s.period||'최근 3개월')} 추이(고 $${fmt(s.high,2)} / 저 $${fmt(s.low,2)}) · 상태 [${ot}] ${ox} · 출처 각주 11`;
+  $('oil-vlsfo').innerHTML=`<div class="k">LSFO · 싱가포르<i class="${oc}">${ot}</i><sup><a href="#n11">11</a></sup></div><div class="v">$${fmt(s.vlsfo,2)}<small>/mt VLSFO</small></div>${chg(s.vlsfo,s.vlsfo-s.chg,2)}<div class="sk">${spark(tr,'var(--green2)')}</div>`;
+  $('oil-vlsfo').removeAttribute('data-tip');
   $('oilNote').innerHTML=`LSFO: Ship & Bunker ${esc(o.date)} 기준`}
  const ck=j.checkedAt?new Date(j.checkedAt):null;
  $('syncNote').innerHTML=`${from==='snap'?'스냅샷 표시 중 — 서버 연결 시 자동 전환':'자동 수집'+(ck?` · 확인 ${ck.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'})}`:'')} · 5분마다 재조회`;
