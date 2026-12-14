@@ -1,0 +1,43 @@
+# 환율(하나은행 고시) · LSFO(Ship & Bunker) 자동 수집 → data/market.json 커밋
+# 평일 08:30~20:55(KST) 10분 간격, 그 외 시간·주말 3시간 간격 (GitHub 스케줄은 수 분 지연될 수 있음)
+name: market-data
+
+on:
+  schedule:
+    - cron: '*/10 23 * * 0-4'   # KST 08:00~08:59 (월~금)
+    - cron: '*/10 0-11 * * 1-5' # KST 09:00~20:59 (월~금)
+    - cron: '17 */3 * * *'      # 상시 3시간 간격 (주말·야간 재고시·LSFO 반영)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-data
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Collect market data
+        run: node scripts/collect-market.mjs
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- data/market.json; then
+            echo "no change"; exit 0
+          fi
+          git config user.name  "megaline-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/market.json
+          git commit -m "data: market $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST"
+          for i in 1 2 3; do
+            git pull --rebase --quiet origin "${GITHUB_REF_NAME}" && git push --quiet && exit 0
+            sleep 5
+          done
+          exit 1
