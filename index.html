@@ -109,7 +109,7 @@ h1{font:600 clamp(22px,2.2vw,30px)/1.15 Fraunces,"Noto Sans KR",serif;margin:0;t
 h2{font:700 15.5px/1.3 "Noto Sans KR";margin:0}
 .hd .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.fig{position:relative;height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}.fig>canvas{display:block}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--mut);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .tabs{display:flex;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px;width:max-content;max-width:100%;overflow-x:auto}
@@ -202,7 +202,7 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v0.9.3 · 2026-12-15 확인 · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v0.9.4 · 2026-12-15 확인 · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis">
       <div class="card kpi"><div class="l">2026 용선료 청구</div><div class="v">245.0억</div><div class="d dn">전년 동기 273.4억 대비 −10.4%<sup><a href="#n1">1</a></sup></div></div>
@@ -227,6 +227,7 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
 </div>
 <div id="tip" role="tooltip"></div>
 
+<script src="chart.umd.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -275,18 +276,15 @@ S[7].big[0]=dday>0?`D-${dday}`:tEnd?'종료':'출장 중';
 
 /* ===== 공통 차트 ===== */
 const ros=[];
-function chart(svg,draw){const f=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(W)svg.innerHTML=draw(W,H)};const r=new ResizeObserver(f);r.observe(svg);ros.push(f);return f}
-function lineSVG(W,H,labels,series,o){const p={l:42,r:10,t:10,b:24},n=labels.length,x=i=>p.l+i*(W-p.l-p.r)/(n-1),y=v=>p.t+(o.max-v)*(H-p.t-p.b)/(o.max-o.min);let g='';const nar=W<520,ev=Math.ceil(n/(nar?6:12));
- for(let v=o.min;v<=o.max+1e-9;v+=o.step)g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--mut)">${v}</text>`;
- labels.forEach((m,i)=>{if(i%ev===0||(i===n-1&&(n-1)%ev>=ev/2))g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--mut)">${esc(m)}</text>`});
- series.forEach(s=>{const pts=s.d.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);
-  g+=`<polyline fill="none" stroke="${s.c}" stroke-width="2" ${s.dash?'stroke-dasharray="5 4"':''} points="${pts.map(q=>q.join(',')).join(' ')}"/>`;
-  g+=s.d.map((v,i)=>v==null?'':`<circle cx="${x(i)}" cy="${y(v)}" r="${n>14?2.5:3.5}" fill="var(--card)" stroke="${s.c}" stroke-width="2" data-tip="${esc(s.n)} · ${esc(labels[i])}: ${v.toLocaleString()}${o.u}"/>`).join('')});return g}
-function barSVG(W,H,labels,data,o){const p={l:42,r:8,t:12,b:24},n=labels.length,bw=(W-p.l-p.r)/n,y=v=>p.t+(o.max-v)*(H-p.t-p.b)/(o.max-o.min);let g='';
- for(let v=o.min;v<=o.max;v+=o.step)g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--mut)">${v}</text>`;
- data.forEach((v,i)=>{const x0=p.l+i*bw+bw*.18,w=bw*.64,y0=y(Math.max(v,0)),h=Math.abs(y(v)-y(0));g+=`<rect x="${x0}" y="${y0}" width="${w}" height="${Math.max(h,1)}" rx="3" fill="${v<0?'var(--neg)':o.c}" data-tip="${esc(labels[i])}: ${v.toLocaleString()}${o.u}"/>`;
-  g+=`<text x="${x0+w/2}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--mut)">${esc(labels[i])}</text>`});
- g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mut)"/>`;return g}
+/* Chart.js 4.4.1 — 테마 색은 CSS 변수에서 읽어 전달, 테마 전환 시 재생성 */
+const tok=()=>{const g=getComputedStyle(document.documentElement);return n=>g.getPropertyValue('--'+n).trim()};
+const col=(v,c)=>/^var\(--/.test(c)?v(c.slice(6,-1)):c;
+function chart(el,mk){let c;const f=()=>{const v=tok();Object.assign(Chart.defaults,{color:v('mut'),borderColor:v('line')});Chart.defaults.font.family='"Public Sans","Noto Sans KR",sans-serif';Chart.defaults.font.size=10.5;c&&c.destroy();c=new Chart(el,mk(v))};f();ros.push(f);return f}
+const base=(v,o,cb)=>({responsive:true,maintainAspectRatio:false,animation:{duration:300},interaction:{mode:'index',intersect:false},
+ plugins:{legend:{display:false},tooltip:{backgroundColor:v('ink'),titleColor:v('card'),bodyColor:v('card'),padding:8,cornerRadius:6,boxPadding:4,callbacks:{label:cb||(x=>`${x.dataset.label?x.dataset.label+' · ':''}${x.parsed.y.toLocaleString()}${o.u}`)}}},
+ scales:{y:{min:o.min,max:o.max,ticks:{stepSize:o.step},grid:{color:x=>x.tick.value===0&&o.min<0?v('mut'):v('line')},border:{display:false}},x:{grid:{display:false},ticks:{autoSkip:true,maxRotation:0,callback:o.xl||function(i){return this.getLabelForValue(i)}}}}});
+const lineCfg=(v,labels,series,o)=>({type:'line',data:{labels,datasets:series.map(s=>({label:s.n,data:s.d,borderColor:col(v,s.c),pointBorderColor:col(v,s.c),pointBackgroundColor:v('card'),borderWidth:2,pointRadius:labels.length>14?2.5:3.5,pointBorderWidth:2,borderDash:s.dash?[5,4]:[],tension:0,spanGaps:true}))},options:base(v,o)});
+const barCfg=(v,labels,data,o)=>({type:'bar',data:{labels,datasets:[{data,backgroundColor:data.map(x=>x<0?v('neg'):col(v,o.c)),borderRadius:3,barPercentage:.75,categoryPercentage:.85}]},options:base(v,o)});
 const sparkSVG=(d,c)=>{const W=200,H=30,mn=Math.min(...d),mx=Math.max(...d),x=i=>i*W/(d.length-1),y=v=>H-3-(v-mn)*(H-6)/(mx-mn||1);return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${d.map((v,i)=>x(i)+','+y(v)).join(' ')}"/></svg>`};
 const acts=(u,p)=>`<div class="acts"><a class="back" href="#left" aria-label="카드로 돌아가기">↑ 카드</a><a class="chip" href="${esc(u)}" target="_blank" rel="noopener">site ↗</a>${ub(p)}</div>`;
 const hd=(s,sub,n)=>`<div class="hd"><div><h2>${esc(s.t)}</h2><div class="sub">${esc(sub)}${n?`<sup><a href="#n${n}">${n}</a></sup>`:''}</div></div>${acts(s.url,s.proj)}</div>`;
@@ -309,8 +307,8 @@ const B=Object.fromEntries(S.map(s=>[s.id,s]));
 /* 매출 */
 $('#s-rev').innerHTML=hd(B.rev,'월별 청구 용선료 · 단위 억원 · 2026년 11월 청구분까지',1)+`
  <div class="tabs" role="tablist"><button class="tab on" data-v="yoy">월별 합계 25 vs 26</button><button class="tab" data-v="ch">용선주별 2026</button></div>
- <div class="fig" style="margin-top:8px"><svg id="cRev"></svg></div><div class="legend" id="lRev"></div>
- <div class="g2" style="margin-top:12px"><div><div class="grp">연도별 손익 (억원)</div><div class="fig" style="height:190px"><svg id="cPL"></svg></div>
+ <div class="fig" style="margin-top:8px"><canvas id="cRev" role="img"></canvas></div><div class="legend" id="lRev"></div>
+ <div class="g2" style="margin-top:12px"><div><div class="grp">연도별 손익 (억원)</div><div class="fig" style="height:190px"><canvas id="cPL" role="img"></canvas></div>
   <div class="legend"><span><i style="background:var(--blue)"></i>매출액</span><span><i style="background:var(--green2)"></i>영업이익</span></div></div>
  <div><div class="grp">2026 용선주별 청구 (1~11월)</div><table><thead><tr><th>용선주</th><th class="r">청구</th><th class="r">항차</th><th class="r">고정</th></tr></thead><tbody>
   <tr><td>한화오션 (메가패션)</td><td class="r">129.2억</td><td class="r">24 (20)</td><td class="r">108.9억</td></tr>
@@ -319,13 +317,11 @@ $('#s-rev').innerHTML=hd(B.rev,'월별 청구 용선료 · 단위 억원 · 2026
   <div class="mini"><div><b>57.7억</b><span>2026 변동 용선료</span></div><div><b>34.4억</b><span>2026 연료비</span></div><div><b>146.5억</b><span>2026E EBITDA</span></div></div></div></div>
  <div class="note">항차 괄호는 재입항·시프팅 · 손익은 2026-08-26 경영관리본부 자료, 2026E는 실적예상 반영</div>`;
 let revMode='yoy';
-const drawRev=chart($('#cRev'),(W,H)=>revMode==='yoy'?lineSVG(W,H,M25,[{n:'2025',d:TOT25,c:'var(--mut)',dash:1},{n:'2026',d:TOT26,c:'var(--blue2)'}],{min:16,max:32,step:4,u:'억'}):lineSVG(W,H,M25.slice(0,11),[{n:'한화오션',d:HW26,c:'var(--blue2)'},{n:'삼성중공업',d:SS26,c:'var(--green2)'}],{min:6,max:14,step:2,u:'억'}));
+const drawRev=chart($('#cRev'),v=>revMode==='yoy'?lineCfg(v,M25,[{n:'2025',d:TOT25,c:'var(--mut)',dash:1},{n:'2026',d:TOT26,c:'var(--blue2)'}],{min:16,max:32,step:4,u:'억'}):lineCfg(v,M25.slice(0,11),[{n:'한화오션',d:HW26,c:'var(--blue2)'},{n:'삼성중공업',d:SS26,c:'var(--green2)'}],{min:6,max:14,step:2,u:'억'}));
 const legRev=()=>{$('#lRev').innerHTML=revMode==='yoy'?'<span><i style="background:var(--mut)"></i>2025 (점선)</span><span><i style="background:var(--blue2)"></i>2026</span>':'<span><i style="background:var(--blue2)"></i>한화오션</span><span><i style="background:var(--green2)"></i>삼성중공업</span>'};legRev();
 document.querySelectorAll('#s-rev .tab').forEach(b=>b.addEventListener('click',()=>{revMode=b.dataset.v;document.querySelectorAll('#s-rev .tab').forEach(t=>t.classList.toggle('on',t===b));legRev();drawRev()}));
-chart($('#cPL'),(W,H)=>{const p={l:36,r:6,t:14,b:24},n=PL.y.length,bw=(W-p.l-p.r)/n,y=v=>p.t+(340-v)*(H-p.t-p.b)/340;let g='';
- for(let v=0;v<=300;v+=100)g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--mut)">${v}</text>`;
- PL.y.forEach((l,i)=>{const x0=p.l+i*bw+bw*.12,w=bw*.36;g+=`<rect x="${x0}" y="${y(PL.rev[i])}" width="${w}" height="${y(0)-y(PL.rev[i])}" rx="2" fill="var(--blue)" data-tip="${l} 매출액 ${PL.rev[i]}억"/><rect x="${x0+w+2}" y="${y(PL.op[i])}" width="${w}" height="${y(0)-y(PL.op[i])}" rx="2" fill="var(--green2)" data-tip="${l} 영업이익 ${PL.op[i]}억 (${PL.m[i]}) · EBITDA ${PL.eb[i]}억"/>`;
-  g+=`<text x="${x0+w}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mut)">${W<380?l.replace(' 목표','T'):l}</text>`});return g});
+chart($('#cPL'),v=>{const o={min:0,max:340,step:100,u:'억'},c=base(v,o,x=>x.datasetIndex?`영업이익 ${PL.op[x.dataIndex]}억 (${PL.m[x.dataIndex]}) · EBITDA ${PL.eb[x.dataIndex]}억`:`매출액 ${PL.rev[x.dataIndex]}억`);c.scales.y.max=340;c.scales.y.afterBuildTicks=a=>{a.ticks=a.ticks.filter(t=>t.value<=300)};
+ return {type:'bar',data:{labels:PL.y,datasets:[{data:PL.rev,backgroundColor:v('blue'),borderRadius:2},{data:PL.op,backgroundColor:v('green2'),borderRadius:2}]},options:c}});
 
 /* 신조 */
 const T=[['계약 체결','2026.03.25','done'],['Novation','2026.08.14','done'],['Steel Cutting','2026.08.19','done'],['Loan/BBCHP','2026.08.28','done'],['Keel Laying','2027.01 중순','now','원 일정 12.18 → 12.28 → 27.01 중순(잠정) · 조선소 1월 초 확정 예정'],['Launching','2027.08.23','','원 일정 07.16 → +38일'],['Sea Trial','2027.11.12','','조선소 계획 11.30, 확인 필요'],['Delivery','2027.12.28','','계약 기준일 유지']];
@@ -346,13 +342,13 @@ $('#s-nb').innerHTML=hd(B.nb,'25,000 DWT Heavy Cargo Carrier · APSSE · Hull LH
 /* 유류 (MEPA + MEGA TRUST) */
 $('#s-fuel').innerHTML=hd(B.fuel,'MEGA PASSION 유류 성과금 · MEGA TRUST 유류 절감 · 유류 단가',1)+`
  <div class="mini" style="margin-top:0"><div><b>6.61억</b><span>MEPA 성과금 합계 (Voy 63~83)</span></div><div><b>4.53억</b><span>기정산 · 26.06.22 / 09.16</span></div><div><b>2.07억</b><span>미정산 · 78~83항차</span></div><div><b>11.66억</b><span>MEGA TRUST 2026 절감액</span></div></div>
- <div class="grp" style="margin-top:12px">MEPA 항차별 성과금 (백만원)</div><div class="fig" style="height:200px"><svg id="cMP"></svg></div><div class="legend"><span><i style="background:var(--blue2)"></i>항차별 성과금 (78~83항차 미정산)</span></div>
- <div class="g2" style="margin-top:12px"><div><div class="grp">MEGA TRUST 월별 유류 절감액 2026 (백만원)</div><div class="fig" style="height:200px"><svg id="cMT"></svg></div><div class="legend"><span><i style="background:var(--green2)"></i>절감</span><span><i style="background:var(--neg)"></i>초과 사용</span></div></div>
- <div><div class="grp">유류 단가 (원/리터)</div><div class="fig" style="height:200px"><svg id="cFP"></svg></div><div class="legend"><span><i style="background:var(--blue2)"></i>VLSFO</span><span><i style="background:var(--green2)"></i>LSMGO</span></div></div></div>
+ <div class="grp" style="margin-top:12px">MEPA 항차별 성과금 (백만원)</div><div class="fig" style="height:200px"><canvas id="cMP" role="img"></canvas></div><div class="legend"><span><i style="background:var(--blue2)"></i>항차별 성과금 (78~83항차 미정산)</span></div>
+ <div class="g2" style="margin-top:12px"><div><div class="grp">MEGA TRUST 월별 유류 절감액 2026 (백만원)</div><div class="fig" style="height:200px"><canvas id="cMT" role="img"></canvas></div><div class="legend"><span><i style="background:var(--green2)"></i>절감</span><span><i style="background:var(--neg)"></i>초과 사용</span></div></div>
+ <div><div class="grp">유류 단가 (원/리터)</div><div class="fig" style="height:200px"><canvas id="cFP" role="img"></canvas></div><div class="legend"><span><i style="background:var(--blue2)"></i>VLSFO</span><span><i style="background:var(--green2)"></i>LSMGO</span></div></div></div>
  <div class="note">MEPA 12.02 집계: 항해 유류량 2,104.3톤 · 누적 절감 1,196.0톤 · 성과량 = 절감량 × 50% · 기정산 63~70(26.06.22, 2.99억) · 71·74~77(26.09.16, 1.54억)</div>`;
-chart($('#cMP'),(W,H)=>barSVG(W,H,MV,MEPA,{min:0,max:60,step:20,u:'백만원',c:'var(--blue2)'}));
-chart($('#cMT'),(W,H)=>barSVG(W,H,M25.slice(0,11).map(m=>W<420?m.replace('월',''):m),MT26,{min:-50,max:300,step:50,u:'백만원',c:'var(--green2)'}));
-chart($('#cFP'),(W,H)=>lineSVG(W,H,FM,[{n:'VLSFO',d:VLS,c:'var(--blue2)'},{n:'LSMGO',d:LSM,c:'var(--green2)'}],{min:500,max:2500,step:500,u:'원/L'}));
+chart($('#cMP'),v=>barCfg(v,MV,MEPA,{min:0,max:60,step:20,u:'백만원',c:'var(--blue2)'}));
+chart($('#cMT'),v=>barCfg(v,M25.slice(0,11),MT26,{min:-50,max:300,step:50,u:'백만원',c:'var(--green2)',xl:function(i){const l=this.getLabelForValue(i);return this.chart.width<420?l.replace('월',''):l}}));
+chart($('#cFP'),v=>lineCfg(v,FM,[{n:'VLSFO',d:VLS,c:'var(--blue2)'},{n:'LSMGO',d:LSM,c:'var(--green2)'}],{min:500,max:2500,step:500,u:'원/L'}));
 
 /* HTV */
 $('#s-htv').innerHTML=hd(B.htv,'추적 158척 · 64개 운항사 · 데이터 기준 2026.08',4)+`
