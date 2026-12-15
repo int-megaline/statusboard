@@ -135,6 +135,9 @@ h2{font:700 15.5px/1.3 "Noto Sans KR";margin:0}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th{text-align:left;font-weight:600;color:var(--mut);font-size:11.5px;border-bottom:1px solid var(--line);padding:6px}
 td{padding:6px;border-bottom:1px solid var(--line)}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.payw{container-type:inline-size;min-width:0;max-width:100%}
+.pay td{word-break:keep-all;overflow-wrap:anywhere}.pay td.r{white-space:normal}.pay td:nth-child(2),.pay td:nth-child(3){white-space:nowrap}
+@container (max-width:520px){.pay thead{display:none}.pay,.pay tbody,.pay tr,.pay td{display:block;width:100%}.pay tr{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:8px 0;background:var(--card)}.pay td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.pay td::before{content:attr(data-l);color:var(--mut);font-size:11.5px;font-weight:600;flex:none;text-align:left}.pay td:first-child{font-weight:700;border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:2px}}
 .kvt{table-layout:fixed}.kvt td:first-child{width:64px;white-space:nowrap;color:var(--mut)}.kvt td.r{white-space:normal;overflow-wrap:anywhere;word-break:keep-all;line-height:1.5}
 .org{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .oc{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft)}.oc .nm{font-weight:700;margin-bottom:6px}
@@ -372,7 +375,7 @@ function renderAll(){
   <div class="mini"><div><b>${nf(st.inT,0)}t</b><span>강재 입고 누적${st.inD?` (▲${nf(st.inD,0)})`:''}</span></div><div><b>${nf(st.cutT,0)}t</b><span>절단 누적${st.cutD?` (▲${nf(st.cutD,0)})`:''}</span></div><div><b>${N.delayBlocks??'–'}개</b><span>계획 대비 지연 블록</span></div></div>
  </div><div><ul class="tl">${tl.map(([n,d,c,t])=>`<li class="${c}"${t?` data-tip="${esc(t)}"`:''}><b class="m"></b><span>${esc(n)}</span><span class="dt">${esc(d)}</span></li>`).join('')}</ul></div></div>
  <div class="grp">대금 지급 일정 (USD)</div>
- <table><thead><tr><th>구분</th><th class="r">금액</th><th class="r">비율</th><th class="r">일정</th><th class="r">상태</th></tr></thead><tbody>${(N.payments||[]).map(r=>`<tr><td>${esc(r.n)}</td><td class="r">${nf(r.usd/1e6,2)}M</td><td class="r">${r.pct}%</td><td class="r">${esc(r.d)}</td><td class="r">${esc(r.st)}</td></tr>`).join('')}</tbody></table>
+ <div class="payw"><table class="pay"><thead><tr><th>구분</th><th class="r">금액</th><th class="r">비율</th><th class="r">일정</th><th class="r">상태</th></tr></thead><tbody>${(N.payments||[]).map(r=>`<tr><td data-l="구분">${esc(r.n)}</td><td class="r" data-l="금액">${nf(r.usd/1e6,2)}M</td><td class="r" data-l="비율">${r.pct}%</td><td class="r" data-l="일정">${esc(r.d)}</td><td class="r" data-l="상태">${esc(r.st)}</td></tr>`).join('')}</tbody></table></div>
  <div class="note">NB25K 사이트 ${esc(N.asOf||'')} 기준 자동 연동${live('nb')} · ${esc(N.period||'')}${N.chgPeriod?` · 변동(${esc(N.chgPeriod)}): `:''}${esc((N.changes||[]).slice(0,3).join(' · '))}</div>`;
 
  /* 유류 (MEPA + MEGA TRUST) */
