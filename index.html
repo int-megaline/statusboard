@@ -202,14 +202,9 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v0.9.4 · 2026-12-15 확인 · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v0.9.5 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
     </div>
-    <div class="kpis">
-      <div class="card kpi"><div class="l">2026 용선료 청구</div><div class="v">245.0억</div><div class="d dn">전년 동기 273.4억 대비 −10.4%<sup><a href="#n1">1</a></sup></div></div>
-      <div class="card kpi"><div class="l">2026E 영업이익</div><div class="v">135.5억</div><div class="d up">영업이익률 49% (25년 38%)<sup><a href="#n1">1</a></sup></div></div>
-      <div class="card kpi"><div class="l">신조 공정률</div><div class="v">2.6%</div><div class="d">Keel Laying 27.01 중순(잠정)<sup><a href="#n2">2</a></sup></div></div>
-      <div class="card kpi"><div class="l">추적 HTV 선대</div><div class="v">158척</div><div class="d">64개 운항사<sup><a href="#n4">4</a></sup></div></div>
-    </div>
+    <div class="kpis" id="kpis"></div>
     <div class="mon" id="sessions"></div>
   </div>
 
@@ -238,60 +233,101 @@ const GEAR=`<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor
 const ub=(p)=>`<a class="ub" href="${esc(p)}" target="_blank" rel="noopener" aria-label="update — Claude에서 결과물 갱신" data-tip="update · Claude에서 결과물 갱신">${GEAR}</a>`;
 const SHEET='https://docs.google.com/spreadsheets/d/1kVC1hr6Hf81kdIj1rA-iNObXLUYaHfJBLR0wXr8EuE4/edit?gid=0#gid=0';
 
-/* ===== 데이터 (출처: 각 결과물 사이트 · 연간 용선료 청구 현황 시트) ===== */
+/* ===== 데이터: data/hub.json — 각 소스 사이트에서 자동 수집(GitHub Actions 10분 주기)
+   스냅샷(HUB0)으로 먼저 그리고, 최신 hub.json 도착 시 다시 그림 · 5분마다 재조회 ===== */
+const HUB0={"schema":1,"sources":{"rev":{"repo":"report-freight","url":"https://int-megaline.github.io/report-freight/","commit":"2026-11-24T11:06:35+09:00","ok":true},"nb":{"repo":"NB25K","url":"https://int-megaline.github.io/NB25K/","commit":"2026-12-14T09:46:26+09:00","ok":true},"fuel":{"repo":"report-foc-mepa","url":"https://int-megaline.github.io/report-foc-mepa/","commit":"2026-12-03T16:21:52+09:00","ok":true},"map":{"repo":"project-map","url":"https://int-megaline.github.io/project-map/","commit":"2026-11-24T11:48:59+09:00","ok":true},"org":{"repo":"infor-charterer","url":"https://int-megaline.github.io/infor-charterer/","commit":"2026-11-12T13:37:47+09:00","ok":true},"trip":{"repo":"infor-bt-itinerary","url":"https://int-megaline.github.io/infor-bt-itinerary/","commit":"2026-12-07T16:56:15+09:00","ok":true},"htv":{"repo":"report-htv","url":"https://int-megaline.github.io/report-htv/","commit":"2026-11-25T17:04:18+09:00","ok":true}},"nb":{"asOf":"2026-12-14","overall":3.1,"overallPrev":2.6,"overallDelta":0.5,"blockFab":7.8,"erection":0,"outfitting":0,"period":"공정표 12.06주(261206) · WN49","steel":{"inT":7309,"inD":233,"cutT":2630,"cutD":39,"ratio":36},"blocksStarted":32,"blocksTotal":127,"delayBlocks":41,"payPct":50,"drawSubmit":"60% (87/146)","drawApprove":"32% (47/146)","timeline":[{"t":"계약 체결","d":"2026.03.25","chg":false,"sub":""},{"t":"설계 Kick-off Meeting","d":"2026.06.02","chg":false,"sub":"Plan Approval Kick-off Meeting · PA Start Date 2026.06.10"},{"t":"Novation 체결","d":"2026.08.14","chg":false,"sub":"매수인 지위 이전: TPI메가라인 → KSF GLOBAL NO.48"},{"t":"Steel Cutting","d":"2026.08.19","chg":false,"sub":"2차 대금 인출 USD 7,945,000 · 09.22 (RG 수령 후 지급)"},{"t":"Loan/BBCHP 체결","d":"2026.08.28","chg":false,"sub":""},{"t":"Keel Laying","d":"2027.01 중순","chg":true,"sub":"원 일정 2026.12.18 → 12.28 (10.15 블록생산계획) → 2027.01 중순 (잠정) (WN48, 12.03)블록 완공·검사·도장·탑재 준비 상황 반영 — 조선소 2027.01 초 확정 예정3차 대금 인출 USD 7,945,000 · RG 수령 후 5일내 예정 (Keel 확정일 연동)"},{"t":"Launching","d":"2027.08.23","chg":true,"sub":"원 일정 2027.07.16 → 08.20 (10.08 주간회의) → 08.23 (10.15 블록생산계획) · 총 +38일4차 대금 인출 USD 7,945,000 · RG 수령 후 5일내 예정"},{"t":"Sea Trial","d":"2027.11.12","chg":false,"sub":"시운전(Sea Trial) 예정 · SMC Biweekly PA Progress Report 기준 · 조선소 10.15 계획상 2027.11.30 (확인 필요)"},{"t":"Delivery","d":"2027.12.28","chg":false,"sub":"잔금 USD 3,972,500 · 선박 인도 · 계약 기준일 유지 — 조선소 10.15 계획상 2027.12.30 (유예기간 2028.01.29)"}],"payments":[{"n":"1차 (RG 발급/계약금)","usd":11917500,"pct":30,"d":"2026.04.17","st":"지급완료"},{"n":"2차 (Steel Cutting)","usd":7945000,"pct":20,"d":"2026.08~09","st":"인출완료 (09.22)"},{"n":"3차 (Keel Laying)","usd":7945000,"pct":20,"d":"2027.01 중순(잠정)","st":"예정"},{"n":"4차 (Launching)","usd":7945000,"pct":20,"d":"2027.08.23","st":"예정"},{"n":"잔금 (Delivery)","usd":3972500,"pct":10,"d":"2027.12.28","st":"예정"}],"changes":["제작 (공정표 261206 · 12.06주) — 절단 누적 2,591 → 2,630톤 ▲39 · H12 75 → 85% · H13 75 → 80% · H06 95% 유지 · H14 미착수(계획 80%) · 강재 입고 7,076 → 7,309톤 ▲233","공정률 2.6% → 3.1% ▲0.5%p (Block Fab. 6.6% → 7.8%) · H03 제작 95%(P&S 90%) · H04 40%(계획 55~60%) · H02 30~35%(계획 50%) · H01 20%(계획 25%) · H05 착수 5%","인력·Jig (WN49) — 소·대조립 협력업체 4개사 약 80명 → 12월 중 6개사 약 140명 확대 예정 · Block 제작용 상세 Jig Plan 12.11 제출 예정","구매·도장 — Main Engine 12.10 상해 출발 → 12.12 Tongling 보세구역 → 12.13~14 보세창고 · 당사 검사 12.17 · Paint Maker Kick-off 12.10(도장 전 검사·Inspection Point 협의)","설계 — H15/H16 Hull 생산도면 금주 출하 · 선수부 차주부터 순차 · E/R 생산도면 2027.01.15부터 출하","일정·리스크 — Keel Laying 2027.01 중순(잠정) 유지 · Launching 후 대기 6개월 초과 시 도장 관련 Re-docking 필요 확인(현 일정 진수~인도 약 4개월) · H03B Hull Marking·H02 대조립 Defect 사진 기록"],"next":{"t":"Keel Laying","d":"2027.01 중순"},"chgPeriod":"2026.12.07 → 2026.12.14"},"rev":{"asOf":"2026-11-24","asofLabel":"2026년 11월","months":11,"total":{"billed":245.5,"voy":40,"reentry":22,"fixed":187.3,"variable":57.7,"fuel":34.4,"monthlyAvg":21.3},"owners":[{"n":"한화오션","v":"메가패션","billed":129.6,"voy":24,"reentry":20,"fixed":108.9},{"n":"삼성중공업","v":"메가트러스트","billed":115.9,"voy":16,"reentry":2,"fixed":78.4}],"pnl":{"y":["2023","2024","2025","2026E","2027 목표"],"rev":[255.3,314.1,299.9,274.9,266],"op":[82.3,118,113,135.5,139],"eb":[106.1,139.7,133.2,146.5,150],"m":["32%","38%","38%","49%","52%"]},"op26":135.5,"margin26":49,"ebitda26":146.5,"fuelPrice":{"m":["25-01","25-02","25-03","25-04","25-05","25-06","25-07","25-08","25-09","25-10","25-11","25-12","26-01","26-02","26-03","26-04","26-05","26-06","26-07","26-08","26-09","26-10","26-11"],"vlsfo":[797,785,733,790,700,640,664,682,652,685,634,593,572,641,818,1410,1306,1133,1001,1107,1115,1157,1281],"lsmgo":[881,853,819,867,749,708,756,819,755,795,841,815,745,820,1051,2385,1979,1531,1252,1520,1504,1574,1484]},"mt":{"m":["26-01","26-02","26-03","26-04","26-05","26-06","26-07","26-08","26-09","26-10","26-11","26-12"],"saved":[17.83,-29.96,116.5,182.27,74.79,105.31,93.01,155.06,169.41,19.35,235.02,0],"total":11.39,"voy":16}},"fuel":{"asOf":"2026-12-02","voyRange":"63~83","baseline":173.7,"total":6.61,"settled":4.53,"unsettled":2.07,"saving":1196,"voyageFo":2104.3,"settledRange":"63~77","unsettledRange":"78~83","unsettledN":6,"groups":[{"date":"2026-06-22","voys":[63,64,65,66,67,68,69,70],"sum":2.99},{"date":"2026-09-16","voys":[71,74,75,76,77],"sum":1.54}],"voy":["63","64","65","66","67","68","69","70","71","74","75","76","77","78","79","80","81","82","83"],"inc":[26.6,25.9,25.9,28.7,28.1,59.5,46,58.4,57.1,43.4,24,13.1,16.8,31.7,28.9,30.5,44.6,35.1,36.3],"settledFlags":[true,true,true,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false]},"htv":{"total":158,"operators":64,"semi":59,"deck":99,"semiDwt":2695425,"deckDwt":2318715,"avgAge":16,"maxAge":45,"minAge":1,"top":[{"n":"Shanghai Zhenhua Shipping Co.,Ltd.","c":22,"s":4,"d":18},{"n":"BOSKALIS OFFSHORE HEAVY MARINE","c":13,"s":13,"d":0},{"n":"COSCO Shipping","c":7,"s":7,"d":0},{"n":"Shanghai Oriental Ark Ship Management Co., Ltd.","c":7,"s":0,"d":7},{"n":"OHT Technical Management Ltd","c":6,"s":6,"d":0}],"other":{"count":73,"dwt_total":1625273,"semi_sub":16,"deck_carrier":57,"company_count":52},"status":[{"label":"Open / available","count":37},{"label":"New delivery (24-26)","count":32},{"label":"Chartered / committed","count":15},{"label":"Withdrawn","count":9},{"label":"In operation (other)","count":24},{"label":"No status data","count":41}],"heavyUtil":"~78%","heavyUtilSub":"가용 51척 · 발주 잔량 7척뿐","market":"$2.3B","marketSub":"2034년 $3.56B 전망 (CAGR 4.8%)","built":[{"label":"~1989","count":25},{"label":"1990s","count":8},{"label":"2000s","count":18},{"label":"2010-14","count":29},{"label":"2015-19","count":31},{"label":"2020-22","count":18},{"label":"2023-27","count":29}],"asOf":"2026-11-25"},"map":{"total":67,"cat":{"oil":27,"wind":23,"power":17},"stage":{"active":52,"future":11,"done":4,"construction":22,"installation":22,"fid":8,"planned":8,"permitting":3},"countries":29,"recent":[{"p":"NFPS Offshore Compression Complexes – COMP3 (North Field Production Sustainability)","d":"2026-11-25","l":"HTV 용선 입찰 마감 (호르무즈 통과 / 오만 두큼 대체 인도 옵션 병행 견적)"},{"p":"NFPS Offshore Compression Complexes – COMP3 (North Field Production Sustainability)","d":"2026-10-18","l":"COMP3 톱사이드 운송용 HTV 용선 SOW(Rev. A) 발행"},{"p":"FPSO P-84","d":"2026-09-03","l":"선체(헐) 완공, CIMC Raffles"},{"p":"Greater Changhua 2b & 4 Offshore Wind Farm","d":"2026-09-01","l":"주요 건설 작업 완료, 최종 커미셔닝 단계 진입"}],"asOf":"2026-11-24"},"org":{"asOf":"2026-11-12","cos":[{"co":"ho","n":"한화오션","ceo":"김희철 사장","board":8,"ext":5,"boardLbl":"사외이사 / 전체 이사 (2026.03 기준)","changes":[{"d":"2026.03","t":"김희철 사장, 대표이사·사내이사 재선임 (임기 3년, ~2029.03)"},{"d":"2026.03","t":"김영삼(KEI컨설팅 대표) · 이효진(성균관대 법전원 부교수) 사외이사 겸 감사위원 신규 선임 — 개정 상법에 따라 감사위원 1명→2명 확대. 선임 후 이사회 총 8명(사외이사 5명, 62.5%)"},{"d":"2025.11","t":"장연성(상무→전무 승진) 재무실장(CFO) 선임 — 신용인 부사장 후임"}],"updated":"2026-11-12"},{"co":"sh","n":"삼성중공업","ceo":"최성안 부회장","board":8,"ext":5,"boardLbl":"등기임원 데이터 집계","changes":[{"d":"2024~","t":"정진택 前 대표이사 사장, 2023년 말 임기 종료 후 상담역으로 퇴임 — 최성안 부회장 단독대표 체제로 전환"},{"d":"2025.11","t":"부사장 승진 4명: 김현조(前 자율운항연구센터장) · 윤재균(前 영업2팀장) · 이동현(前 운반선PM팀장) · 이성락(前 인사팀장)"},{"d":"2025.11","t":"신규 상무 승진 7명: 권혁수·김동주·김현호·류광현·박정서·박철희·황원준 (보직 비공개), Master 1명: 박중구"}],"updated":"2026-11-12"},{"co":"po","n":"팬오션","ceo":"김홍국 회장 · 안중호 사장","board":7,"ext":4,"boardLbl":"독립(사외)이사 / 전체 이사 (2026.03 기준)","changes":[{"d":"2026.03 확인","t":"이사회 총 7명(사내이사 3명·독립이사 4명) 체제 유지. 사외이사 오광수 → 박승오(前 하나캐피탈 대표이사, 금융 전문)로 교체 확인"},{"d":"2026.10 재확인","t":"panocean.com 공식 지배구조 페이지를 2026.10.21 기준으로 다시 직접 확인 — 이사회 7명(김홍국·안중호[의장]·천세기 / 정학수·김영모·박승오·구자은) 구성 변동 없음"},{"d":"2026.01","t":"정도식 상무(싱가폴법인장) → 전무 승진"}],"updated":"2026-11-12"}]},"trip":{"rev":"R02","asOf":"2026-12-02","title":"APSSE 비즈니스 출장 종합 여정표","region":"중국 안후이성 허페이 · 퉁링","purpose":"APSSE 조선소 현장 시찰 및 경영진 미팅","period":{"start":"2026-12-08","end":"2026-12-10","label":"2026.12.08(화) ~ 12.10(목)","nights":"2박 3일"},"departAt":"2026-12-08T09:00:00+09:00","returnAt":"2026-12-10T15:35:00+09:00","site":"APSSE","flights":[{"no":"KE 155","date":"2026-12-08 (화)","from":"인천 09:00","to":"허페이 11:00","fromTz":"KST","toTz":"현지"},{"no":"KE 156","date":"2026-12-10 (목)","from":"허페이 12:00","to":"인천 15:35","fromTz":"현지","toTz":"KST"}],"hotel":{"name":"샹그릴라 호텔 허페이","deal":"1박 ¥550 (약 ₩108,700 · 메가라인 가격 협의 완료)","pay":"체크아웃 시 일괄 결제 · 예상 비용 ¥550 × 4인 = ¥2,200 (약 ₩434,600)"},"travelers":4},"errors":[],"checkedAt":"2026-12-15T01:25:37.924Z","updatedAt":"2026-12-15T01:25:37.924Z"};
+let H=HUB0;
 const M25=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+/* 월별 청구 추이는 비공개 구글 시트 값(자동 수집 불가) — 스냅샷 유지, 그 외 매출 수치는 report-freight 사이트 자동 연동 */
+const MONTHLY_ASOF='2026-11';
 const TOT25=[30.24,25.74,25.39,26.18,24.73,24.33,23.46,22.21,24.25,22.43,24.47,25.34];
 const TOT26=[21.05,19.32,22.05,23.35,22.68,21.76,23.55,22.96,24.17,20.65,23.52];
 const HW26=[12.14,11.55,11.23,10.60,12.10,11.47,12.21,11.66,12.92,11.26,12.05];
 const SS26=[8.90,7.78,10.82,12.75,10.57,10.29,11.33,11.30,11.25,9.39,11.47];
-const PL={y:['2023','2024','2025','2026E','2027 목표'],rev:[255.3,314.1,299.9,274.9,266.0],op:[82.3,118.0,113.0,135.5,139.0],eb:[106.1,139.7,133.2,146.5,150.0],m:['32%','38%','38%','49%','52%']};
-const FM=['25-01','25-02','25-03','25-04','25-05','25-06','25-07','25-08','25-09','25-10','25-11','25-12','26-01','26-02','26-03','26-04','26-05','26-06','26-07','26-08','26-09','26-10','26-11'];
-const VLS=[797,785,733,790,700,640,664,682,652,685,634,593,572,641,818,1410,1306,1133,1001,1107,1115,1157,1281];
-const LSM=[881,853,819,867,749,708,756,819,755,795,841,815,745,820,1051,2385,1979,1531,1252,1520,1504,1574,1484];
-const MV=['63','64','65','66','67','68','69','70','71','74','75','76','77','78','79','80','81','82','83'];
-const MEPA=[26.6,25.9,25.9,28.7,28.1,59.5,46.0,58.4,57.1,43.4,24.0,13.1,16.8,31.7,28.9,30.5,44.6,35.1,36.3];
-const MT26=[20.06,-38.15,125.16,205.59,52.64,102.24,92.98,164.89,170.37,11.15,259.39];
-
-const S=[
- {id:'rev',t:'매출 현황',cat:'매출',up:'26-11 청구',url:G+'report-freight/',proj:'https://claude.ai/chat/2c05524f-7c48-4cbc-81fd-1eb763d00160',
-  big:['245.0억','1~11월 청구'],m:[['전년 동기','273.4억 (−10.4%)'],['항차','40항차 · 재입항 22'],['월평균','21.3억'],['용선주','한화 129.2억 · 삼성 115.9억']],spark:TOT26,s:'2026E 영업이익 135.5억 · 이익률 49%'},
- {id:'nb',t:'신조 현황 (NB25K)',cat:'신조',up:'2026-12-07',url:G+'NB25K/#overview',proj:'https://claude.ai/chat/d35fc7f9-b425-406a-8a9c-de6b3e7c124c?artifact=ae369643-c233-4570-a03e-6be945f4c200',
-  big:['2.6%','전체 공정률 (▲0.8%p)'],m:[['블록 제작','6.6% · 32/127 블록'],['절단 누적','2,591톤 (▲439)'],['대금 지급','50% / USD 39.73M'],['다음','Keel Laying 27.01 중순(잠정)']],bar:2.6,s:'Keel Laying 연기 검토 — 조선소 1월 초 확정 · 3차 대금 인출 연동 순연 가능'},
- {id:'fuel',t:'MEPA 유류 성과금 현황',cat:'유류',up:'2026-12-02 집계',url:G+'report-foc-mepa',proj:'https://claude.ai/project/01a084be-b02c-75c9-bfe7-3c4a33b9d189',
-  big:['6.61억','성과금 합계 (Voy 63~83)'],m:[['기정산','4.53억 · 63~77항차'],['미정산','2.07억 · 78~83항차'],['누적 절감','1,196톤 (기준 173.7톤/항차)'],['MEGA TRUST 절감','11.66억 (2026)']],spark:MEPA,s:'미정산 6항차 2.07억 정산 대기 · 성과량 = 절감량 × 50%'},
- {id:'htv',t:'세계 중량물 운반선 현황',cat:'경쟁사',up:'2026-08-26',url:G+'report-htv/',proj:'https://claude.ai/project/01a01e38-a177-7362-899e-091b36ae8ecb',
-  big:['158척','64개 운항사'],m:[['선종','Semi 59 · Deck 99'],['평균 선령','16.0년'],['오더북','7척 (Heavy-lift)'],['상위','Zhenhua 22 · Boskalis 13']],split:[59,99],s:'가용 Heavy-lift 선박 51척'},
- {id:'map',t:'세계 해양 플랜트 지도',cat:'프로젝트',up:'갱신일 미표기',url:G+'project-map/index.html',proj:'https://claude.ai/project/01a07e31-50e3-7621-8792-58e0380d94c4',
-  big:['67건','추적 프로젝트'],m:[['오일가스','26건'],['해상풍력','23건'],['온쇼어발전','17건'],['단계','진행중 52 · 예정 11']],split3:[26,23,17],s:'지도 하단 표기 66건과 1건 차이'},
- {id:'mkt',t:'중량물 운반 시장 보고서',cat:'시장',up:'',url:G+'report-market/',proj:'https://claude.ai/project/01a19a8f-f100-7267-b6f0-06e286f98acb',big:['',''],news:[],s:''},
- {id:'org',t:'고객사 정보',cat:'고객사',up:'주가 2026-11-12',url:G+'infor-charterer/',proj:'https://claude.ai/chat/41da7ec0-1b85-891d-ae14-5bb110d1a6ba',
-  big:['3사','한화오션·삼성중공업·팬오션'],m:[['이사회','8 · 7 · 7명'],['한화오션','김희철 사장'],['삼성중공업','최성안 부회장'],['팬오션','김홍국 회장 · 안중호 사장']],s:'최근: 한화오션 상선구매본부장 교체 (26.10)'},
- {id:'trip',t:'해외 출장 정보',cat:'출장',up:'Rev. R02',url:G+'infor-bt-itinerary/#flight',proj:'https://claude.ai/project/01a1a8e6-a8a9-7582-8fe8-87f5b8d2a716',
-  big:['','12.08 ~ 12.10'],m:[['방문','APSSE 조선소'],['지역','허페이 · 퉁링'],['항공','KE155 09:00 / KE156 12:00'],['숙소','샹그릴라 허페이 · ¥550/박']],s:'시차: 서울보다 1시간 늦음 (UTC+8)'}
-];
 const MKT={"date": "2026-12-07", "issue": "No.331", "url": "reports/2026-12-07.html", "summary": "GranMorgu FPSO 선체의 COSCO 통합 단계 진입과 KING THREE의 Nordseecluster B 모노파일 수송, Saipem–Subsea7 합병의 SEVEN BOREALIS 매각 변수, 그림자 선대 단속을 위한 파리 회의, 10월 컨테이너 정시율 46.6% 급락 등 오프쇼어·제재·정기선 흐름을 분석했습니다.", "stories": [{"href": "#art-granmorgu", "cat": "A · 중량물·오프쇼어", "h": "GranMorgu FPSO 선체, COSCO 통합 단계 진입", "p": "322m 선체 CMHI→COSCO 치둥 이동 — 공정률 50~75%, 2028년 첫 원유."}, {"href": "#art-kingthree", "cat": "A · 중량물·오프쇼어", "h": "KING THREE, XXL 모노파일 10기 에임스하븐 반입", "p": "Dajin 덱 카고선 처녀항해 — RWE Nordseecluster B 기초 공급."}, {"href": "#art-saipem", "cat": "A · 중량물·오프쇼어", "h": "Saipem–Subsea7, EU 승인 가시권", "p": "노르웨이 시정조치와 SEVEN BOREALIS 매각이 관건."}, {"href": "#art-paris", "cat": "C · 제재·규제", "h": "파리 회의, 그림자 선대 승선 검색 확대 논의", "p": "러시아는 자국 선적 등록 신속화로 맞대응."}, {"href": "#art-reliability", "cat": "D · 컨테이너·운하", "h": "10월 정시율 46.6%, 3년여 만의 최저", "p": "13대 선사 중 12곳 전년 대비 두 자릿수 하락."}, {"href": "#art-grimaldi", "cat": "E · 조선·신조", "h": "Grimaldi, 11,500CEU PCTC 5척 발주", "p": "최대 300톤 중량 롤링화물 적재 — 2030~31년 인도."}], "recent": [{"date": "2026-12-06", "issue": "No.330", "desc": "Shell의 사라왁 4개 가스전 FID(무인 웰헤드 플랫폼 3기)와 OKEA Bestla 조기 생산, VLCC 운임 사상 최고치 이후 33%까지 불어난 오더북, 한국 조선 3사 누적 수주 437.7억 달러, 파나마 운하 흘수 재제한과 불가리아 좌초 제재 유조선 Kairos 사태를 분석했습니다.", "url": "reports/2026-12-06.html"}, {"date": "2026-12-05", "issue": "No.329", "desc": "EU Atalanta 작전의 첫 그림자선단 유조선 승선 검색, 수입 금지를 앞둔 EU의 러시아 LNG 지불액 €103억(1~11월) 급증, 수에즈 복귀에 따른 유럽 허브·영국 내륙 물류 정체, FPSO RAIA 명명식과 Seaspan의 Ontario Shipyards 인수 등 제재·물류·조선 흐름을 분석했습니다.", "url": "reports/2026-12-05.html"}, {"date": "2026-12-04", "issue": "No.328", "desc": "MODEC의 Gato do Mato FPSO 선체 결합과 Conrad의 Mako 가스전 MOPU 개조 착수, 11월 대체연료선 발주 2년 내 최대(79척), Capital Tankers의 신조 원유선 14척 인수, Hapag-Lloyd의 2027년 1분기 수에즈 완전 복귀 전망 등을 분석했습니다.", "url": "reports/2026-12-04.html"}, {"date": "2026-12-03", "issue": "No.327", "desc": "Gearbulk의 프로젝트화물 겸용 82,000dwt Pulpmax 첫 인도와 세계 최대 케이블선 FLEEMING JENKIN 취역, 러시아 NSR 목표 상향과 한국의 북극항로 시험운항 확대, 더반항 마비에 따른 자동차 공급망 위기, 미국·로테르담 항만 사이버 공격 확산을 분석했습니다.", "url": "reports/2026-12-03.html"}]};
-const setMkt=k=>{const s=S[5];s.up=k.date;s.big=[k.issue,k.date+' 데일리 브리핑'];s.news=k.stories.slice(0,4).map(x=>x.h);s.s=k.stories.length+'개 주요 기사 · 출처 Maasmond Maritime'};setMkt(MKT);
-const dday=Math.ceil((new Date('2026-12-08T00:00:00+09:00')-Date.now())/864e5),tEnd=Date.now()>new Date('2026-12-10T15:35:00+09:00');
-S[7].big[0]=dday>0?`D-${dday}`:tEnd?'종료':'출장 중';
+const P_={rev:'https://claude.ai/chat/2c05524f-7c48-4cbc-81fd-1eb763d00160',nb:'https://claude.ai/chat/d35fc7f9-b425-406a-8a9c-de6b3e7c124c?artifact=ae369643-c233-4570-a03e-6be945f4c200',fuel:'https://claude.ai/project/01a084be-b02c-75c9-bfe7-3c4a33b9d189',htv:'https://claude.ai/project/01a01e38-a177-7362-899e-091b36ae8ecb',map:'https://claude.ai/project/01a07e31-50e3-7621-8792-58e0380d94c4',mkt:'https://claude.ai/project/01a19a8f-f100-7267-b6f0-06e286f98acb',org:'https://claude.ai/chat/41da7ec0-1b85-891d-ae14-5bb110d1a6ba',trip:'https://claude.ai/project/01a1a8e6-a8a9-7582-8fe8-87f5b8d2a716'};
+const U_={rev:G+'report-freight/',nb:G+'NB25K/#overview',fuel:G+'report-foc-mepa',htv:G+'report-htv/',map:G+'project-map/index.html',mkt:G+'report-market/',org:G+'infor-charterer/',trip:G+'infor-bt-itinerary/#flight'};
+const nf=(v,d=1)=>v==null||!isFinite(v)?'–':Number(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=v=>v>0?'+':v<0?'−':'';
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const md=d=>String(d||'').replace(/^\d{4}[.-]/,'').replace('-','.');
+const shortOp=n=>({'Shanghai Zhenhua Shipping Co.,Ltd.':'Zhenhua','BOSKALIS OFFSHORE HEAVY MARINE':'Boskalis','COSCO Shipping':'COSCO'}[n]||String(n).replace(/^(Shanghai|The)\s+/i,'').split(/[\s,]/)[0]);
+const kstToday=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const isPast=d=>{const m=String(d).match(/^(\d{4})\.(\d{2})\.(\d{2})$/);return !!m&&`${m[1]}-${m[2]}-${m[3]}`<=kstToday()};
+let mk=MKT;
+const setMkt=(k,s)=>{s.up=k.date;s.big=[k.issue,k.date+' 데일리 브리핑'];s.news=k.stories.slice(0,4).map(x=>x.h);s.s=k.stories.length+'개 주요 기사 · 출처 Maasmond Maritime'};
+
+function buildS(){
+ const R=H.rev||{},N=H.nb||{},F=H.fuel||{},T=H.htv||{},M=H.map||{},O=H.org||{cos:[]},Tp=H.trip||{};
+ const mon=R.months||11,ytd25=sum(TOT25.slice(0,mon)),yoy=R.total?(R.total.billed-ytd25)/ytd25*100:0;
+ const payUSD=sum((N.payments||[]).map(p=>p.usd));
+ const dep=Date.parse(Tp.departAt),ret=Date.parse(Tp.returnAt),dday=Math.ceil((dep-Date.now())/864e5),tState=dday>0?`D-${dday}`:Date.now()>ret?'종료':'출장 중';
+ const fl=(Tp.flights||[]).map(f=>`${f.no.replace(' ','')} ${f.from.split(' ').pop()}`).join(' / ');
+ const recentOrg=O.cos.flatMap(c=>c.changes.slice(0,1).map(x=>({...x,n:c.n}))).sort((a,b)=>a.d<b.d?1:-1)[0];
+ const S=[
+ {id:'rev',t:'매출 현황',cat:'매출',up:`${R.asOf||''} 기준`,big:[`${nf(R.total?.billed)}억`,`1~${mon}월 청구`],
+  m:[['전년 동기',`${nf(ytd25)}억 (${sgn(yoy)}${nf(Math.abs(yoy))}%)`],['항차',`${R.total?.voy}항차 · 재입항 ${R.total?.reentry}`],['월평균',`${nf(R.total?.monthlyAvg)}억`],['용선주',(R.owners||[]).map(o=>`${o.n.slice(0,2)} ${nf(o.billed)}억`).join(' · ')]],
+  spark:TOT26,s:`2026E 영업이익 ${nf(R.op26)}억 · 이익률 ${R.margin26}%`},
+ {id:'nb',t:'신조 현황 (NB25K)',cat:'신조',up:N.asOf||'',big:[`${N.overall}%`,`전체 공정률${N.overallDelta!=null?` (▲${N.overallDelta}%p)`:''}`],
+  m:[['블록 제작',`${N.blockFab}%${N.blocksStarted?` · ${N.blocksStarted}/${N.blocksTotal} 블록`:''}`],['절단 누적',`${nf(N.steel?.cutT,0)}톤${N.steel?.cutD!=null?` (▲${nf(N.steel.cutD,0)})`:''}`],['대금 지급',`${N.payPct}% / USD ${nf(payUSD/1e6,2)}M`],['다음',N.next?`${N.next.t} ${N.next.d}`:'–']],
+  bar:N.overall,s:[N.period,N.delayBlocks!=null?`계획 대비 지연 ${N.delayBlocks}개 블록`:''].filter(Boolean).join(' · ')},
+ {id:'fuel',t:'MEPA 유류 성과금 현황',cat:'유류',up:`${F.asOf||''} 집계`,big:[`${nf(F.total,2)}억`,`성과금 합계 (Voy ${F.voyRange})`],
+  m:[['기정산',`${nf(F.settled,2)}억 · ${F.settledRange}항차`],['미정산',`${nf(F.unsettled,2)}억 · ${F.unsettledRange}항차`],['누적 절감',`${nf(F.saving,0)}톤 (기준 ${F.baseline}톤/항차)`],['MEGA TRUST 절감',`${nf(R.mt?.total,2)}억 (2026)`]],
+  spark:F.inc,s:`미정산 ${F.unsettledN}항차 ${nf(F.unsettled,2)}억 정산 대기 · 성과량 = 절감량 × 50%`},
+ {id:'htv',t:'세계 중량물 운반선 현황',cat:'경쟁사',up:T.asOf||'',big:[`${T.total}척`,`${T.operators}개 운항사`],
+  m:[['선종',`Semi ${T.semi} · Deck ${T.deck}`],['평균 선령',`${nf(T.avgAge)}년`],['Heavy-lift 가동률',T.heavyUtil||'–'],['상위',(T.top||[]).slice(0,2).map(o=>`${shortOp(o.n)} ${o.c}`).join(' · ')]],
+  split:[T.semi,T.deck],s:T.heavyUtilSub||''},
+ {id:'map',t:'세계 해양 플랜트 지도',cat:'프로젝트',up:M.asOf||'',big:[`${M.total}건`,'추적 프로젝트'],
+  m:[['오일가스',`${M.cat?.oil}건`],['해상풍력',`${M.cat?.wind}건`],['온쇼어발전',`${M.cat?.power}건`],['단계',`진행중 ${M.stage?.active} · 예정 ${M.stage?.future} · 가동 ${M.stage?.done}`]],
+  split3:[M.cat?.oil,M.cat?.wind,M.cat?.power],s:M.recent?.[0]?`최근: ${md(M.recent[0].d)} ${M.recent[0].l}`:''},
+ {id:'mkt',t:'중량물 운반 시장 보고서',cat:'시장',up:'',big:['',''],news:[],s:''},
+ {id:'org',t:'고객사 정보',cat:'고객사',up:`${O.asOf||''} 업데이트`,big:[`${O.cos.length}사`,O.cos.map(c=>c.n).join('·')],
+  m:[['이사회',O.cos.map(c=>c.board??'–').join(' · ')+'명'],...O.cos.map(c=>[c.n,c.ceo])],s:recentOrg?`최근: ${recentOrg.n} ${recentOrg.d} ${recentOrg.t}`.slice(0,90):''},
+ {id:'trip',t:'해외 출장 정보',cat:'출장',up:`Rev. ${Tp.rev||''}`,big:[tState,`${md(Tp.period?.start)} ~ ${md(Tp.period?.end)}`],
+  m:[['방문',`${Tp.site||''} 조선소`],['지역',String(Tp.region||'').replace(/^중국\s*\S+성\s*/,'')],['항공',fl],['숙소',Tp.hotel?`${Tp.hotel.name.replace(/\s*호텔\s*/,' ')} · ${(Tp.hotel.deal.match(/¥[\d,]+/)||[''])[0]}/박`:'–']],s:`${Tp.purpose||''} · ${Tp.period?.nights||''}`}
+ ];
+ S.forEach(s=>{s.url=U_[s.id];s.proj=P_[s.id]});
+ setMkt(mk,S[5]);
+ return S;
+}
+let S=buildS();
+const B=()=>Object.fromEntries(S.map(s=>[s.id,s]));
 
 /* ===== 공통 차트 ===== */
-const ros=[];
+const ros=[],kill=[];
 /* Chart.js 4.4.1 — 테마 색은 CSS 변수에서 읽어 전달, 테마 전환 시 재생성 */
 const tok=()=>{const g=getComputedStyle(document.documentElement);return n=>g.getPropertyValue('--'+n).trim()};
 const col=(v,c)=>/^var\(--/.test(c)?v(c.slice(6,-1)):c;
-function chart(el,mk){let c;const f=()=>{const v=tok();Object.assign(Chart.defaults,{color:v('mut'),borderColor:v('line')});Chart.defaults.font.family='"Public Sans","Noto Sans KR",sans-serif';Chart.defaults.font.size=10.5;c&&c.destroy();c=new Chart(el,mk(v))};f();ros.push(f);return f}
+function chart(el,mk2){let c;const f=()=>{const v=tok();Object.assign(Chart.defaults,{color:v('mut'),borderColor:v('line')});Chart.defaults.font.family='"Public Sans","Noto Sans KR",sans-serif';Chart.defaults.font.size=10.5;c&&c.destroy();c=new Chart(el,mk2(v))};f();ros.push(f);kill.push(()=>c&&c.destroy());return f}
 const base=(v,o,cb)=>({responsive:true,maintainAspectRatio:false,animation:{duration:300},interaction:{mode:'index',intersect:false},
  plugins:{legend:{display:false},tooltip:{backgroundColor:v('ink'),titleColor:v('card'),bodyColor:v('card'),padding:8,cornerRadius:6,boxPadding:4,callbacks:{label:cb||(x=>`${x.dataset.label?x.dataset.label+' · ':''}${x.parsed.y.toLocaleString()}${o.u}`)}}},
  scales:{y:{min:o.min,max:o.max,ticks:{stepSize:o.step},grid:{color:x=>x.tick.value===0&&o.min<0?v('mut'):v('line')},border:{display:false}},x:{grid:{display:false},ticks:{autoSkip:true,maxRotation:0,callback:o.xl||function(i){return this.getLabelForValue(i)}}}}});
 const lineCfg=(v,labels,series,o)=>({type:'line',data:{labels,datasets:series.map(s=>({label:s.n,data:s.d,borderColor:col(v,s.c),pointBorderColor:col(v,s.c),pointBackgroundColor:v('card'),borderWidth:2,pointRadius:labels.length>14?2.5:3.5,pointBorderWidth:2,borderDash:s.dash?[5,4]:[],tension:0,spanGaps:true}))},options:base(v,o)});
-const barCfg=(v,labels,data,o)=>({type:'bar',data:{labels,datasets:[{data,backgroundColor:data.map(x=>x<0?v('neg'):col(v,o.c)),borderRadius:3,barPercentage:.75,categoryPercentage:.85}]},options:base(v,o)});
-const sparkSVG=(d,c)=>{const W=200,H=30,mn=Math.min(...d),mx=Math.max(...d),x=i=>i*W/(d.length-1),y=v=>H-3-(v-mn)*(H-6)/(mx-mn||1);return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${d.map((v,i)=>x(i)+','+y(v)).join(' ')}"/></svg>`};
+const barCfg=(v,labels,data,o)=>({type:'bar',data:{labels,datasets:[{data,backgroundColor:data.map((x,i)=>x<0?v('neg'):o.cs?col(v,o.cs[i]):col(v,o.c)),borderRadius:3,barPercentage:.75,categoryPercentage:.85}]},options:base(v,o)});
+const nice=(a,step)=>{const mx=Math.max(...a.filter(x=>x!=null)),mn=Math.min(0,...a.filter(x=>x!=null));return {min:Math.floor(mn/step)*step,max:Math.ceil(mx*1.08/step)*step}};
+const sparkSVG=(d,c)=>{if(!d||d.length<2)return '';const W=200,H2=30,mn=Math.min(...d),mx=Math.max(...d),x=i=>i*W/(d.length-1),y=v=>H2-3-(v-mn)*(H2-6)/(mx-mn||1);return `<svg class="spark" viewBox="0 0 ${W} ${H2}" preserveAspectRatio="none"><polyline fill="none" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${d.map((v,i)=>x(i)+','+y(v)).join(' ')}"/></svg>`};
 const acts=(u,p)=>`<div class="acts"><a class="back" href="#left" aria-label="카드로 돌아가기">↑ 카드</a><a class="chip" href="${esc(u)}" target="_blank" rel="noopener">site ↗</a>${ub(p)}</div>`;
 const hd=(s,sub,n)=>`<div class="hd"><div><h2>${esc(s.t)}</h2><div class="sub">${esc(sub)}${n?`<sup><a href="#n${n}">${n}</a></sup>`:''}</div></div>${acts(s.url,s.proj)}</div>`;
-const hbar=(n,v,max,c,u='')=>`<div class="hb" data-tip="${esc(n)}: ${v}${u}"><span>${esc(n)}</span><div class="tr"><span style="width:${v/max*100}%;background:${c}"></span></div><span class="n">${v}</span></div>`;
+const hbar=(n,v,max,c,u='')=>`<div class="hb" data-tip="${esc(n)}: ${v}${u}"><span>${esc(n)}</span><div class="tr"><span style="width:${Math.min(100,v/max*100)}%;background:${c}"></span></div><span class="n">${v}</span></div>`;
+const live=k=>{const s=(H.sources||{})[k];return s&&s.ok===false?' · 최근 수집 실패 — 이전 값 표시':''};
 
-/* ===== 세션 카드 ===== */
-$('#sessions').innerHTML=S.map(s=>`<article class="ses" tabindex="0" role="button" data-go="s-${s.id}" aria-label="${esc(s.t)} 상세로 이동">
+function renderAll(){
+ kill.splice(0).forEach(f=>f());ros.length=0;
+ S=buildS();const b=B();
+ const R=H.rev||{},N=H.nb||{},F=H.fuel||{},T=H.htv||{},M=H.map||{},O=H.org||{cos:[]},Tp=H.trip||{};
+
+ /* 상단 KPI */
+ const mon=R.months||11,ytd25=sum(TOT25.slice(0,mon)),yoy=(R.total.billed-ytd25)/ytd25*100;
+ const pnl=R.pnl||{y:[],rev:[],op:[],eb:[],m:[]},i25=pnl.y.indexOf('2025');
+ $('#kpis').innerHTML=[
+  ['2026 용선료 청구',`${nf(R.total.billed)}억`,`전년 동기 ${nf(ytd25)}억 대비 ${sgn(yoy)}${nf(Math.abs(yoy))}%`,yoy<0?'dn':'up',9],
+  ['2026E 영업이익',`${nf(R.op26)}억`,`영업이익률 ${R.margin26}%${i25>=0?` (25년 ${pnl.m[i25]})`:''}`,'up',9],
+  ['신조 공정률',`${N.overall}%`,N.next?`${N.next.t} ${N.next.d}`:'','',2],
+  ['추적 HTV 선대',`${T.total}척`,`${T.operators}개 운항사`,'',4]
+ ].map(([l,v,d,c,n])=>`<div class="card kpi"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="d ${c}">${esc(d)}<sup><a href="#n${n}">${n}</a></sup></div></div>`).join('');
+
+ /* 세션 카드 */
+ $('#sessions').innerHTML=S.map(s=>`<article class="ses" tabindex="0" role="button" data-go="s-${s.id}" aria-label="${esc(s.t)} 상세로 이동">
  <div class="row"><span class="cat">${esc(s.cat)}</span><span>${esc(s.up)}</span></div>
  <div class="t">${esc(s.t)}<span class="go">상세 →</span></div>
  <div class="big">${esc(s.big[0])}<small>${esc(s.big[1])}</small></div>
@@ -302,95 +338,119 @@ $('#sessions').innerHTML=S.map(s=>`<article class="ses" tabindex="0" role="butto
  ${s.news?`<ul class="nl">${s.news.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:`<dl class="kv">${s.m.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}
  <div class="sm">${esc(s.s)}</div>
  <div class="lk" style="align-items:center"><a class="chip" href="${esc(s.url)}" target="_blank" rel="noopener">site ↗</a>${ub(s.proj)}</div></article>`).join('');
-const B=Object.fromEntries(S.map(s=>[s.id,s]));
 
-/* 매출 */
-$('#s-rev').innerHTML=hd(B.rev,'월별 청구 용선료 · 단위 억원 · 2026년 11월 청구분까지',1)+`
- <div class="tabs" role="tablist"><button class="tab on" data-v="yoy">월별 합계 25 vs 26</button><button class="tab" data-v="ch">용선주별 2026</button></div>
+ /* 매출 */
+ const ow=R.owners||[],tt=R.total||{};
+ $('#s-rev').innerHTML=hd(b.rev,`월별 청구 용선료 · 단위 억원 · 2026년 ${mon}월 청구분까지`,9)+`
+ <div class="tabs" role="tablist"><button class="tab ${revMode==='yoy'?'on':''}" data-v="yoy">월별 합계 25 vs 26</button><button class="tab ${revMode==='ch'?'on':''}" data-v="ch">용선주별 2026</button></div>
  <div class="fig" style="margin-top:8px"><canvas id="cRev" role="img"></canvas></div><div class="legend" id="lRev"></div>
  <div class="g2" style="margin-top:12px"><div><div class="grp">연도별 손익 (억원)</div><div class="fig" style="height:190px"><canvas id="cPL" role="img"></canvas></div>
   <div class="legend"><span><i style="background:var(--blue)"></i>매출액</span><span><i style="background:var(--green2)"></i>영업이익</span></div></div>
- <div><div class="grp">2026 용선주별 청구 (1~11월)</div><table><thead><tr><th>용선주</th><th class="r">청구</th><th class="r">항차</th><th class="r">고정</th></tr></thead><tbody>
-  <tr><td>한화오션 (메가패션)</td><td class="r">129.2억</td><td class="r">24 (20)</td><td class="r">108.9억</td></tr>
-  <tr><td>삼성중공업 (메가트러스트)</td><td class="r">115.9억</td><td class="r">16 (2)</td><td class="r">78.4억</td></tr>
-  <tr><td><b>합계</b></td><td class="r"><b>245.0억</b></td><td class="r">40 (22)</td><td class="r">187.3억</td></tr></tbody></table>
-  <div class="mini"><div><b>57.7억</b><span>2026 변동 용선료</span></div><div><b>34.4억</b><span>2026 연료비</span></div><div><b>146.5억</b><span>2026E EBITDA</span></div></div></div></div>
- <div class="note">항차 괄호는 재입항·시프팅 · 손익은 2026-08-26 경영관리본부 자료, 2026E는 실적예상 반영</div>`;
-let revMode='yoy';
-const drawRev=chart($('#cRev'),v=>revMode==='yoy'?lineCfg(v,M25,[{n:'2025',d:TOT25,c:'var(--mut)',dash:1},{n:'2026',d:TOT26,c:'var(--blue2)'}],{min:16,max:32,step:4,u:'억'}):lineCfg(v,M25.slice(0,11),[{n:'한화오션',d:HW26,c:'var(--blue2)'},{n:'삼성중공업',d:SS26,c:'var(--green2)'}],{min:6,max:14,step:2,u:'억'}));
-const legRev=()=>{$('#lRev').innerHTML=revMode==='yoy'?'<span><i style="background:var(--mut)"></i>2025 (점선)</span><span><i style="background:var(--blue2)"></i>2026</span>':'<span><i style="background:var(--blue2)"></i>한화오션</span><span><i style="background:var(--green2)"></i>삼성중공업</span>'};legRev();
-document.querySelectorAll('#s-rev .tab').forEach(b=>b.addEventListener('click',()=>{revMode=b.dataset.v;document.querySelectorAll('#s-rev .tab').forEach(t=>t.classList.toggle('on',t===b));legRev();drawRev()}));
-chart($('#cPL'),v=>{const o={min:0,max:340,step:100,u:'억'},c=base(v,o,x=>x.datasetIndex?`영업이익 ${PL.op[x.dataIndex]}억 (${PL.m[x.dataIndex]}) · EBITDA ${PL.eb[x.dataIndex]}억`:`매출액 ${PL.rev[x.dataIndex]}억`);c.scales.y.max=340;c.scales.y.afterBuildTicks=a=>{a.ticks=a.ticks.filter(t=>t.value<=300)};
- return {type:'bar',data:{labels:PL.y,datasets:[{data:PL.rev,backgroundColor:v('blue'),borderRadius:2},{data:PL.op,backgroundColor:v('green2'),borderRadius:2}]},options:c}});
+ <div><div class="grp">2026 용선주별 청구 (1~${mon}월)</div><table><thead><tr><th>용선주</th><th class="r">청구</th><th class="r">항차</th><th class="r">고정</th></tr></thead><tbody>
+  ${ow.map(o=>`<tr><td>${esc(o.n)} (${esc(o.v)})</td><td class="r">${nf(o.billed)}억</td><td class="r">${o.voy} (${o.reentry})</td><td class="r">${nf(o.fixed)}억</td></tr>`).join('')}
+  <tr><td><b>합계</b></td><td class="r"><b>${nf(tt.billed)}억</b></td><td class="r">${tt.voy} (${tt.reentry})</td><td class="r">${nf(tt.fixed)}억</td></tr></tbody></table>
+  <div class="mini"><div><b>${nf(tt.variable)}억</b><span>2026 변동 용선료</span></div><div><b>${nf(tt.fuel)}억</b><span>2026 연료비</span></div><div><b>${nf(R.ebitda26)}억</b><span>2026E EBITDA</span></div></div></div></div>
+ <div class="note">청구·손익: report-freight ${esc(R.asOf||'')} 기준 자동 연동${live('rev')} · 항차 괄호는 재입항·시프팅 · 월별 추이 그래프는 비공개 시트 ${MONTHLY_ASOF} 스냅샷(자동 연동 불가)</div>`;
+ const drawRev=chart($('#cRev'),v=>revMode==='yoy'?lineCfg(v,M25,[{n:'2025',d:TOT25,c:'var(--mut)',dash:1},{n:'2026',d:TOT26,c:'var(--blue2)'}],{min:16,max:32,step:4,u:'억'}):lineCfg(v,M25.slice(0,HW26.length),[{n:'한화오션',d:HW26,c:'var(--blue2)'},{n:'삼성중공업',d:SS26,c:'var(--green2)'}],{min:6,max:14,step:2,u:'억'}));
+ const legRev=()=>{$('#lRev').innerHTML=revMode==='yoy'?'<span><i style="background:var(--mut)"></i>2025 (점선)</span><span><i style="background:var(--blue2)"></i>2026</span>':'<span><i style="background:var(--blue2)"></i>한화오션</span><span><i style="background:var(--green2)"></i>삼성중공업</span>'};legRev();
+ document.querySelectorAll('#s-rev .tab').forEach(t=>t.addEventListener('click',()=>{revMode=t.dataset.v;document.querySelectorAll('#s-rev .tab').forEach(x=>x.classList.toggle('on',x===t));legRev();drawRev()}));
+ chart($('#cPL'),v=>{const top=Math.ceil(Math.max(...pnl.rev)*1.08/50)*50,o={min:0,max:top,step:100,u:'억'},c=base(v,o,x=>x.datasetIndex?`영업이익 ${pnl.op[x.dataIndex]}억 (${pnl.m[x.dataIndex]})${pnl.eb[x.dataIndex]!=null?` · EBITDA ${pnl.eb[x.dataIndex]}억`:''}`:`매출액 ${pnl.rev[x.dataIndex]}억`);c.scales.y.afterBuildTicks=a=>{a.ticks=a.ticks.filter(t=>t.value<=top-1)};
+  return {type:'bar',data:{labels:pnl.y,datasets:[{data:pnl.rev,backgroundColor:v('blue'),borderRadius:2},{data:pnl.op,backgroundColor:v('green2'),borderRadius:2}]},options:c}});
 
-/* 신조 */
-const T=[['계약 체결','2026.03.25','done'],['Novation','2026.08.14','done'],['Steel Cutting','2026.08.19','done'],['Loan/BBCHP','2026.08.28','done'],['Keel Laying','2027.01 중순','now','원 일정 12.18 → 12.28 → 27.01 중순(잠정) · 조선소 1월 초 확정 예정'],['Launching','2027.08.23','','원 일정 07.16 → +38일'],['Sea Trial','2027.11.12','','조선소 계획 11.30, 확인 필요'],['Delivery','2027.12.28','','계약 기준일 유지']];
-const PAY=[['1차 계약금','11.92M','30%','2026.04.17','지급완료'],['2차 Steel Cutting','7.95M','20%','2026.09.22','인출완료'],['3차 Keel Laying','7.95M','20%','2027.01 중순','순연 가능'],['4차 Launching','7.95M','20%','2027.08.23','예정'],['잔금 Delivery','3.97M','10%','2027.12.28','예정']];
-$('#s-nb').innerHTML=hd(B.nb,'25,000 DWT Heavy Cargo Carrier · APSSE · Hull LH2603-25000-001 · 2026.12.07 업데이트',2)+`
+ /* 신조 */
+ const st=N.steel||{},pctOf=s=>num(String(s).match(/[\d.]+/)?.[0]),cnt=s=>(String(s).match(/\((\d+\/\d+)\)/)||[])[1]||'';
+ let nowSet=false;
+ const tl=(N.timeline||[]).map(x=>{let c='';if(isPast(x.d))c='done';else if(!nowSet){c='now';nowSet=true}return [x.t,x.d,c,x.sub]});
+ const payUSD=sum((N.payments||[]).map(p=>p.usd));
+ $('#s-nb').innerHTML=hd(b.nb,`25,000 DWT Heavy Cargo Carrier · APSSE · ${N.asOf||''} 업데이트`,2)+`
  <div class="g2"><div>
-  <div class="pr"><span>전체 공정</span><div class="bar" data-tip="전주 1.8% → 2.6% (▲0.8%p)"><span style="width:2.6%"></span></div><b>2.6%</b></div>
-  <div class="pr"><span>블록 제작</span><div class="bar" data-tip="착수 32/127 블록 (H13 추가) · 전주 4.5%"><span style="width:6.6%"></span></div><b>6.6%</b></div>
-  <div class="pr"><span>도면 제출</span><div class="bar" data-tip="87/146건"><span style="width:60%;background:var(--green)"></span></div><b>60%</b></div>
-  <div class="pr"><span>도면 승인</span><div class="bar" data-tip="47/146건"><span style="width:32%;background:var(--green)"></span></div><b>32%</b></div>
-  <div class="pr"><span>대금 지급</span><div class="bar" data-tip="USD 39,725,000 중 50%"><span style="width:50%;background:var(--green)"></span></div><b>50%</b></div>
-  <div class="mini"><div><b>7,076t</b><span>강재 입고 누적</span></div><div><b>2,591t</b><span>절단 누적 (▲439)</span></div><div><b>27개</b><span>계획 대비 지연 블록</span></div></div>
- </div><div><ul class="tl">${T.map(([n,d,c,t])=>`<li class="${c}"${t?` data-tip="${esc(t)}"`:''}><b class="m"></b><span>${esc(n)}</span><span class="dt">${esc(d)}</span></li>`).join('')}</ul></div></div>
+  <div class="pr"><span>전체 공정</span><div class="bar" data-tip="전주 ${N.overallPrev}% → ${N.overall}%"><span style="width:${N.overall}%"></span></div><b>${N.overall}%</b></div>
+  <div class="pr"><span>블록 제작</span><div class="bar" data-tip="착수 ${N.blocksStarted??'-'}/${N.blocksTotal} 블록"><span style="width:${N.blockFab}%"></span></div><b>${N.blockFab}%</b></div>
+  <div class="pr"><span>도면 제출</span><div class="bar" data-tip="${esc(cnt(N.drawSubmit))}건"><span style="width:${pctOf(N.drawSubmit)}%;background:var(--green)"></span></div><b>${pctOf(N.drawSubmit)}%</b></div>
+  <div class="pr"><span>도면 승인</span><div class="bar" data-tip="${esc(cnt(N.drawApprove))}건"><span style="width:${pctOf(N.drawApprove)}%;background:var(--green)"></span></div><b>${pctOf(N.drawApprove)}%</b></div>
+  <div class="pr"><span>대금 지급</span><div class="bar" data-tip="USD ${nf(payUSD,0)} 중 ${N.payPct}%"><span style="width:${N.payPct}%;background:var(--green)"></span></div><b>${N.payPct}%</b></div>
+  <div class="mini"><div><b>${nf(st.inT,0)}t</b><span>강재 입고 누적${st.inD?` (▲${nf(st.inD,0)})`:''}</span></div><div><b>${nf(st.cutT,0)}t</b><span>절단 누적${st.cutD?` (▲${nf(st.cutD,0)})`:''}</span></div><div><b>${N.delayBlocks??'–'}개</b><span>계획 대비 지연 블록</span></div></div>
+ </div><div><ul class="tl">${tl.map(([n,d,c,t])=>`<li class="${c}"${t?` data-tip="${esc(t)}"`:''}><b class="m"></b><span>${esc(n)}</span><span class="dt">${esc(d)}</span></li>`).join('')}</ul></div></div>
  <div class="grp">대금 지급 일정 (USD)</div>
- <table><thead><tr><th>구분</th><th class="r">금액</th><th class="r">비율</th><th class="r">일정</th><th class="r">상태</th></tr></thead><tbody>${PAY.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td><td class="r">${r[3]}</td><td class="r">${esc(r[4])}</td></tr>`).join('')}</tbody></table>
- <div class="note">12.07 업데이트(WN48 · 공정표 261129 · Action Plan 261203) — Keel Laying 2027.01 중순 잠정 연기, 조선소 1월 초 확정 · H03 P&S·B&C 완료일 잠정(12.09~10, 곡면부 난이도) · H01 P&S Slipway 미확정 · Main Engine 12.03 상해 도착 → Tongling 보세창고 입고 예정 · Action Plan 32건 중 Open 4 · Delay 4 · Done 24 · 설계·금융은 11.05 기준 유지</div>`;
+ <table><thead><tr><th>구분</th><th class="r">금액</th><th class="r">비율</th><th class="r">일정</th><th class="r">상태</th></tr></thead><tbody>${(N.payments||[]).map(r=>`<tr><td>${esc(r.n)}</td><td class="r">${nf(r.usd/1e6,2)}M</td><td class="r">${r.pct}%</td><td class="r">${esc(r.d)}</td><td class="r">${esc(r.st)}</td></tr>`).join('')}</tbody></table>
+ <div class="note">NB25K 사이트 ${esc(N.asOf||'')} 기준 자동 연동${live('nb')} · ${esc(N.period||'')}${N.chgPeriod?` · 변동(${esc(N.chgPeriod)}): `:''}${esc((N.changes||[]).slice(0,3).join(' · '))}</div>`;
 
-/* 유류 (MEPA + MEGA TRUST) */
-$('#s-fuel').innerHTML=hd(B.fuel,'MEGA PASSION 유류 성과금 · MEGA TRUST 유류 절감 · 유류 단가',1)+`
- <div class="mini" style="margin-top:0"><div><b>6.61억</b><span>MEPA 성과금 합계 (Voy 63~83)</span></div><div><b>4.53억</b><span>기정산 · 26.06.22 / 09.16</span></div><div><b>2.07억</b><span>미정산 · 78~83항차</span></div><div><b>11.66억</b><span>MEGA TRUST 2026 절감액</span></div></div>
- <div class="grp" style="margin-top:12px">MEPA 항차별 성과금 (백만원)</div><div class="fig" style="height:200px"><canvas id="cMP" role="img"></canvas></div><div class="legend"><span><i style="background:var(--blue2)"></i>항차별 성과금 (78~83항차 미정산)</span></div>
+ /* 유류 (MEPA + MEGA TRUST) */
+ const mt=R.mt||{m:[],saved:[]};let mtN=mt.saved.length;while(mtN>0&&!mt.saved[mtN-1])mtN--;const mtM=mt.m.slice(0,mtN).map(x=>(+x.slice(3))+'월'),mtV=mt.saved.slice(0,mtN);
+ const fp=R.fuelPrice||{m:[],vlsfo:[],lsmgo:[]};
+ $('#s-fuel').innerHTML=hd(b.fuel,'MEGA PASSION 유류 성과금 · MEGA TRUST 유류 절감 · 유류 단가',3)+`
+ <div class="mini" style="margin-top:0"><div><b>${nf(F.total,2)}억</b><span>MEPA 성과금 합계 (Voy ${esc(F.voyRange)})</span></div><div><b>${nf(F.settled,2)}억</b><span>기정산 · ${(F.groups||[]).map(g=>md(g.date)).join(' / ')}</span></div><div><b>${nf(F.unsettled,2)}억</b><span>미정산 · ${esc(F.unsettledRange)}항차</span></div><div><b>${nf(mt.total,2)}억</b><span>MEGA TRUST 2026 절감액</span></div></div>
+ <div class="grp" style="margin-top:12px">MEPA 항차별 성과금 (백만원)</div><div class="fig" style="height:200px"><canvas id="cMP" role="img"></canvas></div><div class="legend"><span><i style="background:var(--blue2)"></i>정산 완료</span><span><i style="background:var(--blue)"></i>미정산 (${esc(F.unsettledRange)}항차)</span></div>
  <div class="g2" style="margin-top:12px"><div><div class="grp">MEGA TRUST 월별 유류 절감액 2026 (백만원)</div><div class="fig" style="height:200px"><canvas id="cMT" role="img"></canvas></div><div class="legend"><span><i style="background:var(--green2)"></i>절감</span><span><i style="background:var(--neg)"></i>초과 사용</span></div></div>
  <div><div class="grp">유류 단가 (원/리터)</div><div class="fig" style="height:200px"><canvas id="cFP" role="img"></canvas></div><div class="legend"><span><i style="background:var(--blue2)"></i>VLSFO</span><span><i style="background:var(--green2)"></i>LSMGO</span></div></div></div>
- <div class="note">MEPA 12.02 집계: 항해 유류량 2,104.3톤 · 누적 절감 1,196.0톤 · 성과량 = 절감량 × 50% · 기정산 63~70(26.06.22, 2.99억) · 71·74~77(26.09.16, 1.54억)</div>`;
-chart($('#cMP'),v=>barCfg(v,MV,MEPA,{min:0,max:60,step:20,u:'백만원',c:'var(--blue2)'}));
-chart($('#cMT'),v=>barCfg(v,M25.slice(0,11),MT26,{min:-50,max:300,step:50,u:'백만원',c:'var(--green2)',xl:function(i){const l=this.getLabelForValue(i);return this.chart.width<420?l.replace('월',''):l}}));
-chart($('#cFP'),v=>lineCfg(v,FM,[{n:'VLSFO',d:VLS,c:'var(--blue2)'},{n:'LSMGO',d:LSM,c:'var(--green2)'}],{min:500,max:2500,step:500,u:'원/L'}));
+ <div class="note">MEPA ${esc(F.asOf||'')} 집계 자동 연동${live('fuel')}: 항해 유류량 ${nf(F.voyageFo)}톤 · 누적 절감 ${nf(F.saving,0)}톤 · 성과량 = 절감량 × 50% · 기정산 ${(F.groups||[]).map(g=>`${g.voys[0]}~${g.voys[g.voys.length-1]}항차(${md(g.date)}, ${nf(g.sum,2)}억)`).join(' · ')} · MEGA TRUST·유류 단가는 report-freight ${esc(R.asOf||'')} 기준</div>`;
+ chart($('#cMP'),v=>{const r=nice(F.inc||[0],20);return barCfg(v,F.voy||[],F.inc||[],{...r,step:20,u:'백만원',cs:(F.settledFlags||[]).map(x=>x?'var(--blue2)':'var(--blue)')})});
+ chart($('#cMT'),v=>{const r=nice(mtV.length?mtV:[0],50);return barCfg(v,mtM,mtV,{...r,step:50,u:'백만원',c:'var(--green2)',xl:function(i){const l=this.getLabelForValue(i);return this.chart.width<420?l.replace('월',''):l}})});
+ chart($('#cFP'),v=>lineCfg(v,fp.m,[{n:'VLSFO',d:fp.vlsfo,c:'var(--blue2)'},{n:'LSMGO',d:fp.lsmgo,c:'var(--green2)'}],{...nice([...fp.vlsfo,...fp.lsmgo],500),min:Math.floor(Math.min(...fp.vlsfo)/500)*500,step:500,u:'원/L'}));
 
-/* HTV */
-$('#s-htv').innerHTML=hd(B.htv,'추적 158척 · 64개 운항사 · 데이터 기준 2026.08',4)+`
- <div class="split" data-tip="Semi-Sub 59척(269.5만 DWT) / Deck Carrier 99척(231.9만 DWT)"><span style="flex:59;background:var(--blue)">Semi-Sub 59 · 평균 45.7K DWT</span><span style="flex:99;background:var(--green)">Deck Carrier 99 · 평균 23.4K DWT</span></div>
- <div class="grp">운항사별 선대 (척)</div>${hbar('Shanghai Zhenhua 계열',22,73,'var(--blue)','척')}${hbar('Boskalis (전량 Semi)',13,73,'var(--blue)','척')}${hbar('기타 52개사 (평균 1.4)',73,73,'var(--line)','척')}
- <div class="mini"><div><b>16.0년</b><span>평균 선령</span></div><div><b>7척</b><span>Heavy-lift 오더북</span></div><div><b>51척</b><span>가용 Heavy-lift</span></div><div><b>29척</b><span>2023~27 준공</span></div></div>
- <div class="note">기타 52개사는 평균 1.4척 기준 환산 · 나머지 상위 운항사 척수는 원 페이지 차트에만 표시 · 시장 규모 2025 약 23억 달러 → 2034 약 35.6억 달러 전망(기관별 편차 큼)</div>`;
+ /* HTV */
+ const tp=T.top||[],oth=T.other||{},mxOp=Math.max(oth.count||0,...tp.map(o=>o.c));
+ $('#s-htv').innerHTML=hd(b.htv,`추적 ${T.total}척 · ${T.operators}개 운항사${T.asOf?` · ${T.asOf} 갱신`:''}`,4)+`
+ <div class="split" data-tip="Semi-Sub ${T.semi}척(${nf(T.semiDwt/1e4,1)}만 DWT) / Deck Carrier ${T.deck}척(${nf(T.deckDwt/1e4,1)}만 DWT)"><span style="flex:${T.semi};background:var(--blue)">Semi-Sub ${T.semi} · 평균 ${nf(T.semiDwt/T.semi/1e3)}K DWT</span><span style="flex:${T.deck};background:var(--green)">Deck Carrier ${T.deck} · 평균 ${nf(T.deckDwt/T.deck/1e3)}K DWT</span></div>
+ <div class="grp">운항사별 선대 (척)</div>${tp.map(o=>hbar(shortOp(o.n),o.c,mxOp,'var(--blue)',`척 (Semi ${o.s} · Deck ${o.d})`)).join('')}${oth.count?hbar(`기타 ${oth.company_count}개사`,oth.count,mxOp,'var(--line)','척'):''}
+ <div class="mini"><div><b>${nf(T.avgAge)}년</b><span>평균 선령 (${T.minAge}~${T.maxAge}년)</span></div><div><b>${esc(T.heavyUtil||'–')}</b><span>Heavy-lift 가동률 (2026F)</span></div><div><b>${esc(T.market||'–')}</b><span>글로벌 시장 규모 (2025)</span></div></div>
+ <div class="note">report-htv 사이트 자동 연동${live('htv')} · ${esc(T.heavyUtilSub||'')} · ${esc(T.marketSub||'')}</div>`;
 
-/* 맵 */
-$('#s-map').innerHTML=hd(B.map,'분야별 · 진행단계별 추적 프로젝트',5)+`<div class="g2"><div><div class="grp">분야</div>${hbar('해양 오일가스',26,52,'var(--blue2)','건')}${hbar('해상풍력',23,52,'var(--green2)','건')}${hbar('온쇼어발전',17,52,'var(--mut)','건')}</div>
- <div><div class="grp">진행 단계</div>${hbar('진행중(건설·설치)',52,52,'var(--blue)','건')}${hbar('예정(계획·인허가)',11,52,'var(--green)','건')}</div></div>
- <div class="note">원 페이지 집계 67건 · 지도 하단 표기 66건 · 가동중 단계와 지역별 집계는 페이지에 없음 · 좌표는 위치 설명 기반 근사치</div>`;
+ /* 맵 */
+ const sg=M.stage||{},ct=M.cat||{},mxC=Math.max(ct.oil||0,ct.wind||0,ct.power||0),mxS=Math.max(sg.active||0,sg.future||0,sg.done||0);
+ $('#s-map').innerHTML=hd(b.map,`분야별 · 진행단계별 추적 프로젝트 · ${M.countries||''}개국${M.asOf?` · ${M.asOf} 갱신`:''}`,5)+`<div class="g2"><div><div class="grp">분야</div>${hbar('해양 오일가스',ct.oil,mxC,'var(--blue2)','건')}${hbar('해상풍력',ct.wind,mxC,'var(--green2)','건')}${hbar('온쇼어발전',ct.power,mxC,'var(--mut)','건')}</div>
+ <div><div class="grp">진행 단계</div>${hbar('진행중',sg.active,mxS,'var(--blue)',`건 (건설 ${sg.construction} · 설치 ${sg.installation} · FID ${sg.fid})`)}${hbar('예정',sg.future,mxS,'var(--green)',`건 (계획 ${sg.planned} · 인허가 ${sg.permitting})`)}${hbar('가동중',sg.done,mxS,'var(--line)','건')}</div></div>
+ <div class="grp">최근 마일스톤</div><ul class="rl">${(M.recent||[]).map(r=>`<li><span class="d">${esc(r.d)}</span><span>${esc(r.p)} — ${esc(r.l)}</span></li>`).join('')}</ul>
+ <div class="note">project-map 사이트 자동 연동${live('map')} · 진행중 = 건설 ${sg.construction} · 설치 ${sg.installation} · FID ${sg.fid} / 예정 = 계획 ${sg.planned} · 인허가 ${sg.permitting} · 좌표는 위치 설명 기반 근사치</div>`;
+
+ /* 시장 보고서 */
+ renderMkt(mk);
+
+ /* 고객사 */
+ $('#s-org').innerHTML=hd(b.org,`주요 용선주·고객사 대표이사 및 이사회 구성 · ${O.asOf||''} 업데이트`,7)+`<div class="org">${O.cos.map(c=>`<div class="oc"><div class="nm">${esc(c.n)}</div><dl class="kv"><dt>대표이사</dt><dd>${esc(c.ceo)}</dd><dt>이사회</dt><dd>${c.board??'–'}명 (사외 ${c.ext??'–'})</dd></dl><ul class="nl" style="margin-top:6px">${c.changes.slice(0,2).map(x=>`<li data-tip="${esc(x.t)}"><span><b>${esc(x.d)}</b> ${esc(x.t.length>70?x.t.slice(0,70)+'…':x.t)}</span></li>`).join('')}</ul></div>`).join('')}</div>
+ <div class="note">infor-charterer 사이트 자동 연동${live('org')} · 이사회 기준: ${O.cos.map(c=>`${c.n} ${c.boardLbl||'-'}`).join(' · ')}</div>`;
+
+ /* 출장 */
+ const dep=Date.parse(Tp.departAt),dd=Math.ceil((dep-Date.now())/864e5),fl=Tp.flights||[];
+ $('#s-trip').innerHTML=hd(b.trip,`${Tp.site||''} 조선소 방문 · ${Tp.region||''}`,8)+`<div class="mini" style="margin-top:0"><div><b>${esc(b.trip.big[0])}</b><span>${dd>0?'출발까지':'진행 상태'}</span></div><div><b>${esc(Tp.period?.nights||'')}</b><span>${esc(Tp.period?.label||'')}</span></div><div><b>${esc(fl.map(f=>f.no.replace(' ','')).join('/'))}</b><span>${esc(fl.map(f=>f.from.split(' ')[0]).join(' ↔ '))}</span></div><div><b>${Tp.travelers||'–'}명</b><span>출장 인원</span></div></div>
+ <table class="kvt" style="margin-top:10px"><tbody><tr><td>목적</td><td class="r">${esc(Tp.purpose||'')}</td></tr>${Tp.hotel?`<tr><td>숙소</td><td class="r">${esc(Tp.hotel.name)} · ${esc(Tp.hotel.deal)} · ${esc(Tp.hotel.pay)}</td></tr>`:''}<tr><td>문서</td><td class="r">Rev. ${esc(Tp.rev||'')} · ${esc(Tp.asOf||'')} 업데이트</td></tr></tbody></table>
+ <div class="note">${fl.map(f=>`${esc(f.no)} ${esc(f.date)} ${esc(f.from)}(${esc(f.fromTz)}) → ${esc(f.to)}(${esc(f.toTz)})`).join(' · ')} · infor-bt-itinerary 자동 연동${live('trip')}</div>`;
+
+ /* 수집 상태 */
+ const ck=H.checkedAt?new Date(H.checkedAt).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'}):'';
+ $('#hubSync').textContent=`소스 사이트 자동 연동 · 확인 ${ck}`;
+}
+let revMode='yoy';
 
 /* 시장 보고서 — 배포 사이트에서는 reports.json 실시간 조회, 실패 시 스냅샷 */
 const MR=G+'report-market/';
-const renderMkt=k=>{$('#s-mkt').innerHTML=hd(B.mkt,`${k.issue} · ${k.date} 해운·조선업계 데일리 브리핑`,6)+`<div class="sm" style="margin:-2px 0 10px">${esc(k.summary||'')}</div>
+function renderMkt(k){$('#s-mkt').innerHTML=hd(B().mkt,`${k.issue} · ${k.date} 해운·조선업계 데일리 브리핑`,6)+`<div class="sm" style="margin:-2px 0 10px">${esc(k.summary||'')}</div>
  <div class="stories">${k.stories.map(x=>`<a class="story" href="${esc(MR+k.url+x.href)}" target="_blank" rel="noopener"><span class="c">${esc(x.cat)}</span><b>${esc(x.h)}</b><span>${esc(x.p)}</span></a>`).join('')}</div>
  <div class="grp">최근 브리핑</div><ul class="rl">${k.recent.map(r=>`<li><span class="d">${esc(r.issue)} · ${esc(r.date.slice(5))}</span><a href="${esc(MR+r.url)}" target="_blank" rel="noopener">${esc(r.desc)}</a></li>`).join('')}</ul>
- <div class="note" id="mktSrc">${esc(k.live?'시장 보고서 사이트에서 실시간 조회':'2026-12-08 스냅샷 · 배포 사이트에서는 최신 호 자동 조회')} · 기사 원문은 보고서 로그인 필요</div>`};
-renderMkt(MKT);
+ <div class="note" id="mktSrc">${esc(k.live?'시장 보고서 사이트에서 실시간 조회':'스냅샷 · 배포 사이트에서는 최신 호 자동 조회')} · 기사 원문은 보고서 로그인 필요</div>`}
+const num=s=>{const m=String(s??'').replace(/,/g,'').match(/-?\d+(?:\.\d+)?/);return m?+m[0]:null};
+
+renderAll();
+
 (async()=>{try{if(!/github\.io$/.test(location.hostname))return;
  const L=await (await fetch('/report-market/reports.json',{cache:'no-store'})).json();const r=L[0];if(!r||r.date<=MKT.date&&r.issue===MKT.issue)return;
  const doc=new DOMParser().parseFromString(await (await fetch('/report-market/'+r.url.replace('./',''),{cache:'no-store'})).text(),'text/html');
  const st=[...doc.querySelectorAll('#top-stories .story-card')].map(a=>({href:a.getAttribute('href')||'',cat:a.querySelector('.cat-label')?.textContent||'',h:a.querySelector('h3')?.textContent||'',p:a.querySelector('p')?.textContent||''})).filter(x=>x.h);
- if(!st.length)return;const k={date:r.date,issue:r.issue,url:r.url.replace('./',''),summary:r.summary||r.desc,stories:st,recent:L.slice(1,5).map(x=>({date:x.date,issue:x.issue,desc:x.desc,url:x.url.replace('./','')})),live:1};
- renderMkt(k);setMkt(k);const card=document.querySelector('[data-go="s-mkt"]');if(card){card.querySelector('.big').innerHTML=`${esc(k.issue)}<small>${esc(k.date)} 데일리 브리핑</small>`;card.querySelector('.nl').innerHTML=k.stories.slice(0,4).map(x=>`<li>${esc(x.h)}</li>`).join('');card.querySelector('.row span:last-child').textContent=k.date}
+ if(!st.length)return;mk={date:r.date,issue:r.issue,url:r.url.replace('./',''),summary:r.summary||r.desc,stories:st,recent:L.slice(1,5).map(x=>({date:x.date,issue:x.issue,desc:x.desc,url:x.url.replace('./','')})),live:1};
+ renderAll();
 }catch(e){}})();
 
-/* 고객사 */
-const O=[['한화오션','김희철 사장','8명 (사외 5)','26.10 상선구매본부장 교체 · 26.03 사외이사 2명 신규'],['삼성중공업','최성안 부회장','7명 (독립 4)','26.03 이연승 사외이사 신규 · 25.11 부사장 4·상무 7 승진'],['팬오션','김홍국 회장 · 안중호 사장','7명 (사내 3 · 독립 4)','26.03 사외이사 오광수 → 박승오 · 26.01 전무 1·상무 2 승진']];
-$('#s-org').innerHTML=hd(B.org,'주요 용선주·고객사 대표이사 및 이사회 구성 (2026.03 기준)',7)+`<div class="org">${O.map(([n,c,b,r])=>`<div class="oc"><div class="nm">${esc(n)}</div><dl class="kv"><dt>대표이사</dt><dd>${esc(c)}</dd><dt>이사회</dt><dd>${esc(b)}</dd></dl><div class="sm" style="margin-top:6px">${esc(r)}</div></div>`).join('')}</div>
- <div class="note">임원 수(등기/미등기)는 원 페이지에서 미표시 · 한화오션 이사회 의장 독립이사 전환 추진(미확정)</div>`;
-
-/* 출장 */
-$('#s-trip').innerHTML=hd(B.trip,'APSSE 조선소 방문 · 중국 허페이(合肥) · 퉁링(铜陵)',8)+`<div class="mini" style="margin-top:0"><div><b>${esc(S[7].big[0])}</b><span>${dday>0?'출발까지':'진행 상태'}</span></div><div><b>3일</b><span>12.08(화) ~ 12.10(목)</span></div><div><b>KE155/156</b><span>인천 ↔ 허페이 신차오</span></div><div><b>UTC+8</b><span>서울보다 1시간 늦음</span></div></div>
- <table class="kvt" style="margin-top:10px"><tbody><tr><td>방문처</td><td class="r">APSSE 조선소 (安徽港航陆海装备)</td></tr><tr><td>숙소</td><td class="r">샹그릴라 호텔 허페이 · 협의가 ¥550/박 · 체크아웃 시 일괄 결제 (¥2,200 · 약 ₩43.5만, 4인)</td></tr><tr><td>문서</td><td class="r">Rev. R02 · 참석 인사 자료 2026.12.02 기준</td></tr></tbody></table>
- <div class="note">KE155 인천 09:00 → 허페이 11:00(현지) · KE156 허페이 12:00(현지) → 인천 15:35 · 환율 ¥1 = ₩197.55 (12.07 기준)</div>`;
+/* 소스 수집본 재조회: 같은 사이트 data/hub.json → raw.githubusercontent 순 */
+const HSRC=['data/hub.json','https://raw.githubusercontent.com/int-megaline/statusboard/main/data/hub.json'];
+async function loadHub(){for(const u of HSRC){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);const r=await fetch(u+'?t='+Math.floor(Date.now()/60e3),{cache:'no-store',signal:c.signal});clearTimeout(t);if(!r.ok)continue;const j=await r.json();if(!j||!j.nb)continue;
+ const changed=j.updatedAt!==H.updatedAt;H=j;if(changed)renderAll();else $('#hubSync').textContent=`소스 사이트 자동 연동 · 확인 ${new Date(j.checkedAt).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'})}`;return}catch(e){}}}
+loadHub();setInterval(()=>{if(!document.hidden)loadHub()},5*60e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadHub()});
 
 /* 출처 */
-const F=[['연간 용선료 청구 현황 (구글 시트)',SHEET],['신조 현황 (NB25K)',G+'NB25K/#overview'],['MEPA 유류 성과금 현황',G+'report-foc-mepa'],['세계 중량물 운반선 현황',G+'report-htv/'],['세계 해양 플랜트 지도',G+'project-map/index.html'],['중량물 운반 시장 보고서',G+'report-market/'],['고객사 정보',G+'infor-charterer/'],['해외 출장 정보',G+'infor-bt-itinerary/#flight'],['매출 현황 대시보드',G+'report-freight/'],['환율 — 하나은행 기업뱅킹 환율조회 (매매기준율, 실시간 고시회차)','https://biz.kebhana.com/foex/rate/index.do?menuItemId=wcfxd740_201i#//HanaBank'],['LSFO(VLSFO 0.5%S) 싱가포르·G20 평균 벙커 가격 — Ship & Bunker','https://shipandbunker.com/prices']];
+const F=[['연간 용선료 청구 현황 (구글 시트)',SHEET],['신조 현황 (NB25K)',G+'NB25K/#overview'],['MEPA 유류 성과금 현황',G+'report-foc-mepa'],['세계 중량물 운반선 현황',G+'report-htv/'],['세계 해양 플랜트 지도',G+'project-map/index.html'],['중량물 운반 시장 보고서',G+'report-market/'],['고객사 정보',G+'infor-charterer/'],['해외 출장 정보',G+'infor-bt-itinerary/#flight'],['매출 현황 대시보드 (report-freight · 청구·손익·유류단가·MEGA TRUST 절감 자동 연동)',G+'report-freight/'],['환율 — 하나은행 기업뱅킹 환율조회 (매매기준율, 실시간 고시회차)','https://biz.kebhana.com/foex/rate/index.do?menuItemId=wcfxd740_201i#//HanaBank'],['LSFO(VLSFO 0.5%S) 싱가포르·G20 평균 벙커 가격 — Ship & Bunker','https://shipandbunker.com/prices']];
 $('#fnl').innerHTML=F.map(([t,u],i)=>`<li id="n${i+1}">${esc(t)} — <a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace('https://','').slice(0,70))}</a></li>`).join('');
-document.querySelectorAll('sup a').forEach(a=>a.addEventListener('click',()=>{$('#src').open=true}));
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('sup a'))$('#src').open=true});
 
 /* 메뉴 */
 $('#menuPanel').innerHTML=`<a class="mu" href="${HUB}" target="_blank" rel="noopener"><span class="ub" aria-hidden="true">${GEAR}</span><span><b>대시보드 update</b><small>Claude 프로젝트 · Total dashboard</small></span></a><div class="menu-divider"></div>`+S.map(s=>`<a href="#s-${s.id}" data-go="s-${s.id}">${esc(s.t)}</a>`).join('')+'<a href="#src">출처</a>';
@@ -404,7 +464,7 @@ function go(id,card){lock=Date.now();const el=document.getElementById(id);if(!el
  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}
 document.addEventListener('click',e=>{if(e.target.closest('a.chip,a.ub,.story,.rl a,.nl a'))return;const c=e.target.closest('[data-go]');if(c){e.preventDefault();go(c.dataset.go)}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ses')){e.preventDefault();go(e.target.dataset.go)}});
-document.querySelectorAll('.back').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('#sessions').scrollIntoView({behavior:'smooth'})}));
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.back');if(a){e.preventDefault();e.stopPropagation();$('#sessions').scrollIntoView({behavior:'smooth'})}},true);
 /* 가로 모드에서 보이는 섹션에 맞춰 카드 강조 */
 const io=new IntersectionObserver(es=>{if(!isWide()||Date.now()-lock<1500)return;es.forEach(en=>{if(en.isIntersecting)document.querySelectorAll('.ses').forEach(c=>c.classList.toggle('act',c.dataset.go===en.target.id))})},{root:null,threshold:.5});
 document.querySelectorAll('.sec').forEach(s=>io.observe(s));

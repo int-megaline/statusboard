@@ -1,0 +1,9 @@
+{
+  "name": "statusboard-collectors",
+  "private": true,
+  "type": "module",
+  "description": "Megaline statusboard 데이터 수집기 (GitHub Actions 전용)",
+  "dependencies": {
+    "cheerio": "1.0.0"
+  }
+}

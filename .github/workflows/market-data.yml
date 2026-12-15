@@ -1,4 +1,5 @@
 # 환율(하나은행 고시) · LSFO(Ship & Bunker) 자동 수집 → data/market.json 커밋
+# 각 소스 사이트(NB25K·매출·MEPA·HTV·지도·고객사·출장) 핵심 수치 자동 수집 → data/hub.json 커밋
 #
 # GitHub 예약 실행(schedule)은 수 시간씩 누락되는 일이 잦아, 한 번 시작된 실행이
 # 약 5시간 40분 동안 스스로 반복 수집하고 종료 직전 다음 실행을 직접 이어 붙이는 구조로 운영.
@@ -34,8 +35,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: npm
+      - name: Install collector deps
+        run: npm ci --no-audit --no-fund
       - name: Collect loop
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           MINUTES: ${{ inputs.minutes || '340' }}
         run: |
           git config user.name  "megaline-bot"
@@ -43,10 +48,11 @@ jobs:
           END=$(( $(date +%s) + MINUTES * 60 ))
           while :; do
             git pull --rebase --quiet origin "${GITHUB_REF_NAME}" || true
-            node scripts/collect-market.mjs || echo "::warning::수집 실패 — 다음 주기에 재시도"
-            if ! git diff --quiet -- data/market.json; then
-              git add data/market.json
-              git commit -q -m "data: market $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST"
+            node scripts/collect-market.mjs || echo "::warning::환율·유가 수집 실패 — 다음 주기에 재시도"
+            node scripts/collect-hub.mjs || echo "::warning::소스 사이트 수집 실패 — 다음 주기에 재시도"
+            if ! git diff --quiet -- data/market.json data/hub.json; then
+              git add data/market.json data/hub.json
+              git commit -q -m "data: market·hub $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST"
               for i in 1 2 3; do
                 git pull --rebase --quiet origin "${GITHUB_REF_NAME}" && git push --quiet && break
                 sleep 5
