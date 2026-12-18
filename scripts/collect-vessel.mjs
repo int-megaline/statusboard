@@ -1,0 +1,153 @@
+// Megaline statusboard — 선박 현황(VesselLink Smart Fleet Watch) 자동 수집기
+// GitHub Actions에서 실행 → data/vessel.json 갱신
+// 로그인 정보는 저장소 Secrets(VESSELLINK_EMAIL / VESSELLINK_PASSWORD)로만 전달 — 로그·파일에 남기지 않음
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const OUT = new URL('../data/vessel.json', import.meta.url);
+const SITE = 'https://vessellink.com/#/';
+const EMAIL = process.env.VESSELLINK_EMAIL, PASS = process.env.VESSELLINK_PASSWORD;
+const DEBUG_DIR = process.env.VESSEL_DEBUG_DIR || ''; // 실패 시 스크린샷 저장 위치(Actions 아티팩트용)
+const CONDS = ['IN PORT', 'UNDERWAY', 'AT SEA', 'STOPPAGE', 'ANCHORAGE', 'DRIFTING', 'ETC'];
+
+// 선박 제원 (VesselLink Ship Particular, 2026-12-18 확인) — 변동이 거의 없어 고정값 사용
+const PART = {
+  'MEGA PASSION': { cs: 'DSQU2', loa: 203, b: 63, dwt: 41448, mcr: 8000 },
+  'MEGA TRUST': { cs: 'DSQH4', loa: 148, b: 44, dwt: 19118, mcr: 7800 },
+  'PALOS': { cs: 'D7KA', loa: 90, b: 28, dwt: 6209, mcr: 2610 },
+  'TAIHAN CONNECTOR': { cs: 'D8FK', loa: 138.35, b: 27.45, dwt: 8347, mcr: null },
+};
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const isDT = s => /^\d{4}-\d\d-\d\d \d\d:\d\d/.test(s || '');
+
+/* 선박 선택 목록(SHIP NAME · CONDITION · DEPARTURE · ARRIVAL · PROGRESS · UPDATE) 텍스트 → 선박 배열 */
+export function parseList(text) {
+  const L = text.split('\n').map(s => s.trim()).filter(Boolean);
+  const ships = [];
+  for (let i = 0; i < L.length; i++) {
+    const cond = L[i + 2];
+    if (!CONDS.includes((cond || '').toUpperCase())) continue;
+    const [n, type, , dp, dt, ap, at, prog, upd] = L.slice(i, i + 9);
+    if (!isDT(dt) || !isDT(at)) continue;
+    ships.push({ n, type, cond: cond.toUpperCase(), dep: { p: dp, t: dt.slice(0, 16) }, arr: { p: ap, t: at.slice(0, 16) },
+      prog: Number(String(prog).replace(/[^\d.]/g, '')) || 0, upd: isDT(upd) ? upd.slice(0, 16) : null });
+    i += 8;
+  }
+  return ships;
+}
+
+/* 상단 정보바 텍스트 → 속력·위치 */
+export function parseBar(text) {
+  const t = text.replace(/\s+/g, ' ');
+  const spd = t.match(/SPEED\s*([\d.]+)\s*kn/i);
+  const lat = t.match(/LAT\s*(\d+°[\d.]+′\s*[NS])/), lon = t.match(/LON\s*(\d+°[\d.]+′\s*[EW])/);
+  const sat = t.match(/\(SATELLITE\)\s*(\d{4}-\d\d-\d\d \d\d:\d\d)/) || t.match(/LAST DATA[^0-9]*(\d{4}-\d\d-\d\d \d\d:\d\d)/);
+  return { spd: spd ? Number(spd[1]) : null, pos: lat && lon ? `${lat[1].replace(/\s/g, '')} ${lon[1].replace(/\s/g, '')}` : null, posAt: sat ? sat[1] : null };
+}
+
+async function shot(page, name) {
+  if (!DEBUG_DIR) return;
+  try { await mkdir(DEBUG_DIR, { recursive: true }); await page.screenshot({ path: `${DEBUG_DIR}/${name}.png` }); } catch {}
+}
+
+async function fillLogin(p) {
+  // VesselLink 자체 로그인 카드 또는 Microsoft(ciamlogin) 로그인 화면 공통 처리
+  const email = p.locator('input[type=email]:visible, input[name*=mail i]:visible, input[id*=mail i]:visible, input[placeholder*=mail i]:visible, input[name=username]:visible').first();
+  const pass = p.locator('input[type=password]:visible').first();
+  let acted = false;
+  if (await email.count()) { await email.fill(EMAIL); acted = true; }
+  if (await pass.count()) { await pass.fill(PASS); acted = true; }
+  if (!acted) return false;
+  const btn = p.locator('button:visible, input[type=submit]:visible, a:visible')
+    .filter({ hasText: /log ?in|sign ?in|next|continue|로그인|다음/i }).first();
+  if (await btn.count()) await btn.click().catch(() => {});
+  else await (await pass.count() ? pass : email).press('Enter').catch(() => {});
+  return true;
+}
+
+const fleetReady = p => p.locator('text=/TOTAL/').first().isVisible().catch(() => false);
+
+async function login(page, ctx) {
+  await page.goto(SITE, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await sleep(6000);
+  for (let i = 0; i < 6; i++) {
+    if (await fleetReady(page)) return;
+    const pages = ctx.pages();
+    let acted = false;
+    for (const p of pages) acted = (await fillLogin(p).catch(() => false)) || acted;
+    await sleep(acted ? 9000 : 4000);
+  }
+  if (!(await fleetReady(page))) { await shot(page, 'login-failed'); throw new Error('로그인 실패 — 계정 정보·인증(MFA) 여부 확인 필요'); }
+}
+
+async function barText(page) {
+  return page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => {
+    const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < 50 && r.width > 600 && r.height < 80;
+  }).map(e => e.innerText).sort((a, b) => b.length - a.length)[0] || '');
+}
+
+async function openSelector(page) {
+  // 상단 선박명(▾) 클릭 → 선박 선택 목록
+  const listText = () => page.evaluate(() => {
+    const el = [...document.querySelectorAll('body *')].find(e => e.children.length && /SHIP NAME/.test(e.innerText) && /DEPARTURE/.test(e.innerText) && /ARRIVAL/.test(e.innerText)
+      && ![...e.children].some(c => /SHIP NAME/.test(c.innerText) && /ARRIVAL/.test(c.innerText)));
+    return el ? el.innerText : '';
+  });
+  for (let k = 0; k < 3; k++) {
+    let t = await listText();
+    if (t && parseList(t).length) return t;
+    const names = Object.keys(PART);
+    const hit = await page.evaluate(names => {
+      const el = [...document.querySelectorAll('body *')].find(e => { const r = e.getBoundingClientRect();
+        return r.top >= 0 && r.top < 50 && r.left > 80 && r.left < 400 && e.children.length <= 2 && names.includes(e.innerText.trim()); });
+      if (!el) return false; el.click(); return true;
+    }, names);
+    if (!hit) await page.mouse.click(168, 22);
+    await sleep(2500);
+  }
+  const t = await listText();
+  if (!t) { await shot(page, 'list-missing'); throw new Error('선박 선택 목록을 찾지 못함 — 화면 구조 변경 가능성'); }
+  return t;
+}
+
+async function main() {
+  if (!EMAIL || !PASS) throw new Error('VESSELLINK_EMAIL / VESSELLINK_PASSWORD 시크릿 미설정');
+  let prev = {};
+  try { prev = JSON.parse(await readFile(OUT, 'utf8')); } catch {}
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1215, height: 980 }, locale: 'en-US', timezoneId: 'Asia/Seoul' });
+  const page = await ctx.newPage();
+  const errors = [];
+  let ships = [];
+  try {
+    await login(page, ctx);
+    await sleep(3000);
+    ships = parseList(await openSelector(page));
+    if (!ships.length) throw new Error('선박 목록 파싱 결과 없음');
+    // 선박별 상단 정보바(속력·위치) — 목록에서 선박 선택
+    for (const s of ships) {
+      try {
+        const t = await openSelector(page);
+        if (!t) break;
+        await page.locator(`text="${s.n}"`).last().click({ timeout: 5000 });
+        await sleep(3500);
+        Object.assign(s, parseBar(await barText(page)));
+      } catch (e) { errors.push(`${s.n} 위치: ${e.message.split('\n')[0]}`); }
+    }
+  } finally { await browser.close(); }
+
+  const list = ships.map(s => ({ ...s, ...(PART[s.n] || {}) }));
+  const asOf = list.map(s => s.upd).filter(Boolean).sort().pop() || null;
+  const out = { schema: 1, src: SITE, tz: 'KST', asOf, ships: list, errors, checkedAt: new Date().toISOString() };
+  const sig = o => JSON.stringify((o.ships || []).map(s => [s.n, s.cond, s.dep?.t, s.arr?.t, s.arr?.p, s.prog, s.spd, s.pos, s.upd]));
+  const changed = sig(out) !== sig(prev);
+  const HEARTBEAT = 25 * 60e3;
+  const fresh = prev.checkedAt && Date.now() - Date.parse(prev.checkedAt) < HEARTBEAT;
+  if (!changed && prev.updatedAt && fresh) { console.log('변동 없음(기록 생략) —', list.length, '척'); return; }
+  out.updatedAt = changed || !prev.updatedAt ? new Date().toISOString() : prev.updatedAt;
+  await mkdir(new URL('../data/', import.meta.url), { recursive: true });
+  await writeFile(OUT, JSON.stringify(out) + '\n');
+  console.log('갱신 —', list.map(s => `${s.n}:${s.cond}:${s.dep.p}→${s.arr.p}${s.spd != null ? ':' + s.spd + 'kn' : ''}`).join(' | '), errors.length ? '경고: ' + errors.join(' / ') : '');
+}
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) main().catch(e => { console.error(e.message); process.exit(1); });

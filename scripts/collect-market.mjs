@@ -6,7 +6,7 @@ const OUT = new URL('../data/market.json', import.meta.url);
 const HANA = 'https://biz.kebhana.com/foex/rate/wcfxd740_101i_01.do';
 const SNB = 'https://shipandbunker.com/prices';
 const UA = 'Mozilla/5.0 (compatible; MegalineStatusboard/1.0; +https://int-megaline.github.io/statusboard/)';
-const CUR = ['USD', 'EUR', 'CNY'];
+const CUR = ['USD', 'EUR', 'CNY', 'JPY']; // JPY: 하나은행 고시 단위 100엔
 const KEEP_DAILY = 40, KEEP_INTRA = 150, KEEP_OIL = 60;
 
 const num = s => s == null ? null : Number(String(s).replace(/[^0-9.+-]/g, ''));
@@ -97,12 +97,17 @@ async function main() {
     if (daily.length < 15) { // 최초 실행: 최근 영업일 종가 백필
       for (let k = 1; k <= 30 && daily.length < 25; k++) {
         const d = ymd(new Date(now - k * 864e5)).replace(/-/g, '');
-        try { const r = await hana(d); if (r.date !== cur.date && !daily.some(x => x.d === r.date)) daily.push({ d: r.date, USD: r.rates.USD.base, EUR: r.rates.EUR.base, CNY: r.rates.CNY.base }); } catch {}
+        try { const r = await hana(d); if (r.date !== cur.date && !daily.some(x => x.d === r.date)) daily.push({ d: r.date, USD: r.rates.USD.base, EUR: r.rates.EUR.base, CNY: r.rates.CNY.base, JPY: r.rates.JPY.base }); } catch {}
       }
     }
-    daily.push({ d: cur.date, USD: cur.rates.USD.base, EUR: cur.rates.EUR.base, CNY: cur.rates.CNY.base });
+    // JPY 추가(2026-12-18) 이전 일별 기록 백필 — JPY 값이 없는 날짜만 1회 재조회
+    for (const r of daily) {
+      if (r.JPY != null) continue;
+      try { const h = await hana(r.d.replace(/-/g, '')); if (h.date === r.d) r.JPY = h.rates.JPY.base; } catch {}
+    }
+    daily.push({ d: cur.date, USD: cur.rates.USD.base, EUR: cur.rates.EUR.base, CNY: cur.rates.CNY.base, JPY: cur.rates.JPY.base });
     daily = daily.sort((a, b) => a.d < b.d ? -1 : 1).slice(-KEEP_DAILY);
-    const pt = { t: cur.noticedAt, r: cur.round, USD: cur.rates.USD.base, EUR: cur.rates.EUR.base, CNY: cur.rates.CNY.base };
+    const pt = { t: cur.noticedAt, r: cur.round, USD: cur.rates.USD.base, EUR: cur.rates.EUR.base, CNY: cur.rates.CNY.base, JPY: cur.rates.JPY.base };
     const intraday = [...(fx.intraday || []).filter(x => x.t !== pt.t), pt].slice(-KEEP_INTRA);
     out.fx = { date: cur.date, round: cur.round, noticedAt: cur.noticedAt, rates: cur.rates, daily, intraday };
   } catch (e) { errors.push('fx: ' + e.message); }
@@ -120,7 +125,7 @@ async function main() {
   out.checkedAt = new Date().toISOString();
   out.errors = errors;
   // 데이터가 바뀐 경우에만 updatedAt 갱신 (워크플로는 diff 있을 때만 커밋)
-  const sig = o => JSON.stringify({ fx: o.fx && [o.fx.date, o.fx.round], oil: o.oil && [o.oil.date, o.oil.sg?.vlsfo] });
+  const sig = o => JSON.stringify({ fx: o.fx && [o.fx.date, o.fx.round, o.fx.rates?.JPY?.base ?? null, (o.fx.daily || []).filter(r => r.JPY != null).length], oil: o.oil && [o.oil.date, o.oil.sg?.vlsfo] });
   const changed = sig(out) !== sig(prev);
   // 값 변동이 없어도 확인 시각(heartbeat)은 HEARTBEAT 간격마다 기록 → 화면의 '지연' 오판 방지
   const HEARTBEAT = 25 * 60e3;

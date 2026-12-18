@@ -40,7 +40,7 @@ nav.menu.on{display:block}nav.menu a{display:block;padding:9px 12px;border-radiu
 nav.menu a.mu{display:flex;align-items:center;gap:10px;padding:8px 10px}nav.menu a.mu b{display:block;font-size:13.5px}nav.menu a.mu small{display:block;font-size:11px;color:var(--mut)}nav.menu a.mu:hover .ub{background:var(--blue2);border-color:var(--blue2)}
 .menu-divider{height:1px;background:var(--line);margin:6px 4px}
 /* 마켓 스트립: 환율·LSFO */
-.mstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px max(2vw,14px);max-width:1720px;margin:0 auto}
+.mstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:10px max(2vw,14px);max-width:1720px;margin:0 auto}
 .mt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto auto;column-gap:8px;box-shadow:var(--shadow)}
 .mt .k{font-size:11.5px;color:var(--mut);display:flex;align-items:center;gap:6px;white-space:nowrap}
 .mt .k i{font:600 9.5px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:0 6px;color:var(--mut)}
@@ -58,7 +58,38 @@ nav.menu a.mu{display:flex;align-items:center;gap:10px;padding:8px 10px}nav.menu
 .mt.oil{border-color:color-mix(in srgb,var(--blue2) 45%,var(--line))}
 .mstrip .note{grid-column:1/-1;font-size:10.5px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:-2px}
 @media(max-width:1099px){.mstrip{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.mstrip{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mt{padding:7px 10px}.mt .sk{width:52px}.mt.oil{grid-column:1/-1}}
+@media(max-width:560px){.mstrip{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mt{padding:7px 10px}.mt .sk{width:52px}}
+/* 선박 현황 스트립 (VesselLink) */
+.vstrip{padding:0 max(2vw,14px) 10px;max-width:1720px;margin:0 auto}
+.vhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 6px;flex-wrap:wrap}
+.vhd h2{font:700 13px/1.3 "Noto Sans KR";margin:0;display:flex;align-items:center;gap:8px}
+.vhd h2 i{font:600 9.5px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:0 6px;color:var(--mut)}
+.vhd h2 i.live{color:var(--green2);border-color:var(--green2)}.vhd h2 i.warn{color:var(--warn);border-color:var(--warn)}
+.vhd .sum{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{font:500 10.5px var(--font-mono);border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mut);background:var(--card)}.pill b{color:var(--ink)}
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.vc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px}
+.vc.sea{border-color:color-mix(in srgb,var(--blue2) 50%,var(--line))}
+.vt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.vt b{font-size:14px;letter-spacing:.2px}
+.vt .cs{font:500 10.5px var(--font-mono);color:var(--mut);margin-left:6px}
+.st{font:600 10.5px "Noto Sans KR";border-radius:99px;padding:1px 8px;white-space:nowrap;border:1px solid}
+.st.sea{color:var(--blue2);border-color:var(--blue2);background:color-mix(in srgb,var(--blue) 18%,transparent)}
+.st.port{color:var(--green2);border-color:var(--green2);background:color-mix(in srgb,var(--green) 18%,transparent)}
+.rt{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.rt .p{font-size:12.5px;font-weight:700;line-height:1.25}.rt .p span{display:block;font:500 10.5px var(--font-mono);color:var(--mut);margin-top:2px}
+.rt .p.r{text-align:right}.rt .ar{color:var(--mut);font-size:12px}
+.pb{height:6px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden}.pb>span{display:block;height:100%;background:var(--blue)}
+.vc.port .pb>span{background:var(--green)}
+.sch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;margin-top:2px}
+.sch::before{content:"";position:absolute;left:8%;right:8%;top:5px;height:2px;background:var(--line)}
+.sch div{position:relative;text-align:center;font-size:10.5px;color:var(--mut);line-height:1.3}
+.sch i{display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 4px;border:2px solid var(--line);background:var(--card)}
+.sch .done i{background:var(--green);border-color:var(--green2)}.sch .now i{background:var(--blue);border-color:var(--blue2)}
+.sch b{display:block;color:var(--ink);font-size:11px}
+.vc .kv{border-top:1px dashed var(--line);padding-top:6px;font-size:11.5px;gap:1px 10px}
+.vstrip .vnote{font-size:10.5px;color:var(--mut);text-align:right;margin-top:6px}
+@media(max-width:1099px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.vgrid{grid-template-columns:1fr;gap:6px}}
 /* 레이아웃 */
 .app{display:grid;grid-template-columns:1fr;gap:14px;padding:14px max(2vw,14px) 30px;max-width:1720px;margin:0 auto}
 .pane{display:flex;flex-direction:column;gap:14px}
@@ -197,15 +228,20 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
 </header>
 <nav class="menu" id="menuPanel" role="menu"></nav>
 <section class="mstrip" id="mstrip" aria-label="환율 및 LSFO 유가">
-  <div class="mt" id="fx-usdkrw"></div><div class="mt" id="fx-cnykrw"></div><div class="mt" id="fx-usdcny"></div><div class="mt" id="fx-eurkrw"></div><div class="mt oil" id="oil-vlsfo"></div>
+  <div class="mt" id="fx-usdkrw"></div><div class="mt" id="fx-jpykrw"></div><div class="mt" id="fx-cnykrw"></div><div class="mt" id="fx-usdcny"></div><div class="mt" id="fx-eurkrw"></div><div class="mt oil" id="oil-vlsfo"></div>
   <div class="note"><span id="fxNote"></span><span id="oilNote"></span><button type="button" id="syncNote" class="sync" title="지금 다시 조회"></button></div>
+</section>
+<section class="vstrip" id="vstrip" aria-label="선박 현황">
+  <div class="vhd"><h2>선박 현황<span id="vbadge"></span><sup><a href="#n12">12</a></sup></h2><div class="sum" id="vsum"></div></div>
+  <div class="vgrid" id="vgrid"></div>
+  <div class="vnote" id="vnote"></div>
 </section>
 
 <div class="app">
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v0.9.5 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v0.9.7 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="mon" id="sessions"></div>
@@ -451,7 +487,7 @@ loadHub();setInterval(()=>{if(!document.hidden)loadHub()},5*60e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadHub()});
 
 /* 출처 */
-const F=[['연간 용선료 청구 현황 (구글 시트)',SHEET],['신조 현황 (NB25K)',G+'NB25K/#overview'],['MEPA 유류 성과금 현황',G+'report-foc-mepa'],['세계 중량물 운반선 현황',G+'report-htv/'],['세계 해양 플랜트 지도',G+'project-map/index.html'],['중량물 운반 시장 보고서',G+'report-market/'],['고객사 정보',G+'infor-charterer/'],['해외 출장 정보',G+'infor-bt-itinerary/#flight'],['매출 현황 대시보드 (report-freight · 청구·손익·유류단가·MEGA TRUST 절감 자동 연동)',G+'report-freight/'],['환율 — 하나은행 기업뱅킹 환율조회 (매매기준율, 실시간 고시회차)','https://biz.kebhana.com/foex/rate/index.do?menuItemId=wcfxd740_201i#//HanaBank'],['LSFO(VLSFO 0.5%S) 싱가포르·G20 평균 벙커 가격 — Ship & Bunker','https://shipandbunker.com/prices']];
+const F=[['연간 용선료 청구 현황 (구글 시트)',SHEET],['신조 현황 (NB25K)',G+'NB25K/#overview'],['MEPA 유류 성과금 현황',G+'report-foc-mepa'],['세계 중량물 운반선 현황',G+'report-htv/'],['세계 해양 플랜트 지도',G+'project-map/index.html'],['중량물 운반 시장 보고서',G+'report-market/'],['고객사 정보',G+'infor-charterer/'],['해외 출장 정보',G+'infor-bt-itinerary/#flight'],['매출 현황 대시보드 (report-freight · 청구·손익·유류단가·MEGA TRUST 절감 자동 연동)',G+'report-freight/'],['환율 — 하나은행 기업뱅킹 환율조회 (매매기준율, 실시간 고시회차)','https://biz.kebhana.com/foex/rate/index.do?menuItemId=wcfxd740_201i#//HanaBank'],['LSFO(VLSFO 0.5%S) 싱가포르·G20 평균 벙커 가격 — Ship & Bunker','https://shipandbunker.com/prices'],['선박 현황 — VesselLink Smart Fleet Watch (MEGALINE 계정 · 선박 선택 목록·Ship Particular, KST 표기)','https://vessellink.com/#/']];
 $('#fnl').innerHTML=F.map(([t,u],i)=>`<li id="n${i+1}">${esc(t)} — <a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace('https://','').slice(0,70))}</a></li>`).join('');
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('sup a'))$('#src').open=true});
 
@@ -532,13 +568,15 @@ function render(j,from){
  if(fx){
   // 일별 종가(당일은 최신 회차) → 스파크라인, 전 영업일 종가 대비 변동
   const D=fx.daily.filter(r=>r.d<=fx.date).slice(-22),cur=D[D.length-1],prv=D[D.length-2]||null;
-  const S={USD:D.map(r=>r.USD),CNY:D.map(r=>r.CNY),EUR:D.map(r=>r.EUR),UC:D.map(r=>r.USD/r.CNY)};
+  const S={USD:D.map(r=>r.USD),JPY:D.map(r=>r.JPY).filter(v=>v!=null),CNY:D.map(r=>r.CNY),EUR:D.map(r=>r.EUR),UC:D.map(r=>r.USD/r.CNY)};
   const R=fx.rates;
   const T=[
    ['fx-usdkrw','USD/원','USD',2,'원',S.USD,`송금 보낼 때 ${fmt(R.USD.ttSend,2)} · 받을 때 ${fmt(R.USD.ttRecv,2)} · 현찰 살 때 ${fmt(R.USD.cashBuy,2)} · 팔 때 ${fmt(R.USD.cashSell,2)}`],
+   ...(R.JPY?[['fx-jpykrw','JPY(100)/원','JPY',2,'원/100엔',S.JPY.length?S.JPY:[R.JPY.base],`100엔 기준 · 송금 보낼 때 ${fmt(R.JPY.ttSend,2)} · 받을 때 ${fmt(R.JPY.ttRecv,2)} · 현찰 살 때 ${fmt(R.JPY.cashBuy,2)} · 팔 때 ${fmt(R.JPY.cashSell,2)}`]]:[]),
    ['fx-cnykrw','RMB/원','CNY',2,'원',S.CNY,`송금 보낼 때 ${fmt(R.CNY.ttSend,2)} · 받을 때 ${fmt(R.CNY.ttRecv,2)} · 현찰 살 때 ${fmt(R.CNY.cashBuy,2)} · 팔 때 ${fmt(R.CNY.cashSell,2)}`],
    ['fx-usdcny','USD/RMB','UC',4,'위안',S.UC,`교차환율 = USD 매매기준율 ÷ CNY 매매기준율 (${fmt(R.USD.base,2)} ÷ ${fmt(R.CNY.base,2)})`],
    ['fx-eurkrw','EUR/원','EUR',2,'원',S.EUR,`송금 보낼 때 ${fmt(R.EUR.ttSend,2)} · 받을 때 ${fmt(R.EUR.ttRecv,2)} · 현찰 살 때 ${fmt(R.EUR.cashBuy,2)} · 팔 때 ${fmt(R.EUR.cashSell,2)}`]];
+  if(!R.JPY)$('fx-jpykrw').innerHTML=`<div class="k">JPY(100)/원<i class="off">대기</i><sup><a href="#n10">10</a></sup></div><div class="v">–<small>원/100엔</small></div><span class="c">다음 수집 시 표시</span>`;
   for(const [id,k,key,dp,unit,arr,tx] of T){
    const v=arr[arr.length-1],pv=arr.length>1?arr[arr.length-2]:null;
    $(id).innerHTML=`<div class="k">${k}<i class="${bc}">${bt}</i><sup><a href="#n10">10</a></sup></div><div class="v">${fmt(v,dp)}<small>${unit}</small></div>${chg(v,pv,dp)}<div class="sk">${spark(arr,'var(--blue2)')}</div>`;
@@ -558,12 +596,63 @@ async function load(){
   if(!r.ok)continue;const j=await r.json();if(!j||(!j.fx&&!j.oil))continue;
   if(!last||Date.parse(j.updatedAt||0)>=Date.parse(last.updatedAt||0)){last=j;render(j,'live')}return}catch(e){}}
 }
-const fit=()=>{const el=$('mstrip');if(el)document.documentElement.style.setProperty('--msh',el.offsetHeight+'px')};
+const fit=()=>{const el=$('mstrip'),vs=$('vstrip');if(el)document.documentElement.style.setProperty('--msh',(el.offsetHeight+(vs?vs.offsetHeight:0))+'px')};
 render(SNAP,'snap');
-try{new ResizeObserver(fit).observe($('mstrip'))}catch(e){addEventListener('resize',fit)}
+try{const ro=new ResizeObserver(fit);ro.observe($('mstrip'));if($('vstrip'))ro.observe($('vstrip'))}catch(e){addEventListener('resize',fit)}
 load();setInterval(()=>{if(!document.hidden)load()},POLL);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 $('syncNote').addEventListener('click',load);
+})();
+</script>
+<script>
+/* ===== 선박 현황: VesselLink Smart Fleet Watch — data/vessel.json 자동 수집본(GitHub Actions 15~30분 주기) 5분 주기 재조회 ===== */
+(()=>{
+const $=s=>document.getElementById(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SRC=['data/vessel.json','https://raw.githubusercontent.com/int-megaline/statusboard/main/data/vessel.json'];
+/* 오프라인·최초 접속용 스냅샷 (VesselLink 2026-12-18 11:29 KST) */
+const VES0={"schema":1,"src":"https://vessellink.com/#/","tz":"KST","asOf":"2026-12-18 11:29","ships":[
+ {"n":"MEGA PASSION","cs":"DSQU2","cond":"IN PORT","dep":{"p":"Yantai","t":"2026-12-12 15:00"},"arr":{"p":"Okpo/Geoje","t":"2026-12-17 09:30"},"prog":100,"upd":"2026-12-18 11:28","loa":203,"b":63,"dwt":41448,"mcr":8000,"spd":null,"pos":null},
+ {"n":"MEGA TRUST","cs":"DSQH4","cond":"UNDERWAY","dep":{"p":"Gohyeon/Geoje","t":"2026-12-14 07:30"},"arr":{"p":"Rongcheng","t":"2026-12-16 08:30"},"prog":100,"upd":"2026-12-18 11:25","loa":148,"b":44,"dwt":19118,"mcr":7800,"spd":9.1,"pos":"35°4.340′N 125°17.385′E"},
+ {"n":"PALOS","cs":"D7KA","cond":"IN PORT","dep":{"p":"Gamcheon/Busan","t":"2026-12-01 04:54"},"arr":{"p":"Busan","t":"2026-12-01 09:42"},"prog":100,"upd":"2026-12-18 11:25","loa":90,"b":28,"dwt":6209,"mcr":2610,"spd":null,"pos":"35°5.924′N 129°2.707′E"},
+ {"n":"TAIHAN CONNECTOR","cs":"D8FK","cond":"IN PORT","dep":{"p":"Masan","t":"2026-11-11 23:48"},"arr":{"p":"Gamcheon/Busan","t":"2026-12-02 15:36"},"prog":100,"upd":"2026-12-18 11:29","loa":138.35,"b":27.45,"dwt":8347,"mcr":null,"spd":null,"pos":null}],
+ "errors":[],"checkedAt":"2026-12-18T02:29:00.000Z","updatedAt":"2026-12-18T02:29:00.000Z"};
+const T=s=>new Date(String(s).replace(' ','T')+':00+09:00');
+const md=s=>s?String(s).slice(5,10).replace('-','.')+' '+String(s).slice(11,16):'-';
+const dur=ms=>{if(!isFinite(ms))return '-';const h=Math.max(0,Math.round(ms/36e5)),d=Math.floor(h/24),r=h%24;return d?`${d}일 ${r}시간`:`${r}시간`};
+const n0=v=>Number(v).toLocaleString('ko-KR');
+let last=null,from='snap';
+function badge(j){if(from==='snap')return ['','SNAP','내장 스냅샷 표시 중 — 서버 데이터 연결 시 자동 전환'];
+ const min=Math.round((Date.now()-Date.parse(j.checkedAt||j.updatedAt||0))/60e3);
+ return min<=75?['live','LIVE',`VesselLink 자동 수집 정상 · 확인 ${min}분 전`]:['warn','지연',`마지막 수집 확인 ${min}분 전 — 자동 수집 점검 필요`]}
+function render(j){
+ const S=j.ships||[],sea=S.filter(s=>s.cond!=='IN PORT').length,[bc,bt,bx]=badge(j);
+ $('vbadge').innerHTML=`<i class="${bc}" data-tip="${esc(bx)}">${bt}</i>`;
+ $('vsum').innerHTML=`<span class="pill">전체 <b>${S.length}</b></span><span class="pill">운항중 <b>${sea}</b></span><span class="pill">정박중 <b>${S.length-sea}</b></span>`;
+ $('vgrid').innerHTML=S.map(s=>{
+  const atSea=s.cond!=='IN PORT',arrived=Date.now()>=T(s.arr.t);
+  const st=atSea?`<span class="st sea">${s.cond==='UNDERWAY'||s.cond==='AT SEA'?'운항중':esc(s.cond)}</span>`:'<span class="st port">정박중</span>';
+  const nx=s.next?`<b>${esc(s.next.p)}</b>${esc(md(s.next.t))}`:(atSea?'<b>항해중</b>차기 기항지 미등록':'<b>미정</b>차기 항차 미등록');
+  const tip=[s.loa?`LOA ${s.loa}m × B ${s.b}m`:'',s.dwt?`DWT ${n0(s.dwt)}t`:'',s.mcr?`M/E MCR ${n0(s.mcr)}kW`:'',s.upd?`최종 수신 ${s.upd}`:''].filter(Boolean).join(' · ');
+  return `<article class="vc ${atSea?'sea':'port'}" data-tip="${esc(tip)}">
+   <div class="vt"><div><b>${esc(s.n)}</b><span class="cs">${esc(s.cs||'')}</span></div>${st}</div>
+   <div class="rt"><div class="p">${esc(s.dep.p)}<span>${esc(md(s.dep.t))}</span></div><div class="ar">→</div><div class="p r">${esc(s.arr.p)}<span>${esc(md(s.arr.t))}</span></div></div>
+   <div class="pb" role="progressbar" aria-valuenow="${+s.prog||0}" aria-valuemin="0" aria-valuemax="100" aria-label="항차 진행률"><span style="width:${Math.min(100,+s.prog||0)}%"></span></div>
+   <div class="sch"><div class="done"><i></i><b>출항</b>${esc(md(s.dep.t))}</div><div class="${arrived?'done':'now'}"><i></i><b>입항</b>${esc(md(s.arr.t))}</div><div class="${atSea?'now':''}"><i></i>${nx}</div></div>
+   <dl class="kv"><dt>${atSea?'현재 속력':'정박 경과'}</dt><dd>${atSea?(s.spd!=null?s.spd+' kn':'-'):(arrived?dur(Date.now()-T(s.arr.t)):'-')}</dd>
+    <dt>직전 항차 소요</dt><dd>${dur(T(s.arr.t)-T(s.dep.t))}</dd>
+    <dt>현 위치</dt><dd>${s.pos?esc(s.pos):(atSea?'-':esc(s.arr.p)+' 항내')}</dd>
+    <dt>DWT</dt><dd>${s.dwt?n0(s.dwt)+' t':'-'}</dd></dl></article>`}).join('');
+ $('vnote').innerHTML=`선박: VesselLink ${esc(j.asOf||'')} KST 기준 · 시각은 KST 표기 · 카드에 커서를 올리면 제원 표시${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
+ window.dispatchEvent(new Event('resize'))}
+async function load(){
+ for(const u of SRC){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
+  const r=await fetch(u+'?t='+Math.floor(Date.now()/60e3),{cache:'no-store',signal:ctl.signal});clearTimeout(tm);
+  if(!r.ok)continue;const j=await r.json();if(!j||!Array.isArray(j.ships)||!j.ships.length)continue;
+  if(!last||Date.parse(j.updatedAt||0)>=Date.parse(last.updatedAt||0)){last=j;from='live';render(j)}return}catch(e){}}}
+render(VES0);
+load();setInterval(()=>{if(!document.hidden)load();else if(last)render(last)},5*60e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 })();
 </script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>

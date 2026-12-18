@@ -1,0 +1,81 @@
+# 선박 현황(VesselLink Smart Fleet Watch) 자동 수집 → data/vessel.json 커밋
+#
+# 로그인 정보: 저장소 Settings > Secrets and variables > Actions
+#   - VESSELLINK_EMAIL / VESSELLINK_PASSWORD
+# market-data 와 같은 체인 구조: 한 번 시작된 실행이 약 5시간 40분 동안 반복 수집 후 다음 실행을 이어 붙임
+#   - 평일 KST 08:00~20:59 : 15분 간격 / 그 외·주말 : 30분 간격
+#   - 수집 실패 시 화면 캡처를 실행 아티팩트(vessel-debug)로 남김 (계정 정보는 남기지 않음)
+name: vessel-data
+
+on:
+  schedule:
+    - cron: '17 */2 * * *'      # 백업 재기동 (2시간 간격)
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: '반복 수집 유지 시간(분) — 1회만 실행하려면 1'
+        required: false
+        default: '340'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: vessel-data
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Install collector deps
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Collect loop
+        env:
+          VESSELLINK_EMAIL: ${{ secrets.VESSELLINK_EMAIL }}
+          VESSELLINK_PASSWORD: ${{ secrets.VESSELLINK_PASSWORD }}
+          VESSEL_DEBUG_DIR: ${{ runner.temp }}/vessel-debug
+          MINUTES: ${{ inputs.minutes || '340' }}
+        run: |
+          git config user.name  "megaline-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          END=$(( $(date +%s) + MINUTES * 60 ))
+          while :; do
+            git pull --rebase --quiet origin "${GITHUB_REF_NAME}" || true
+            node scripts/collect-vessel.mjs || echo "::warning::선박 현황 수집 실패 — 다음 주기에 재시도"
+            if [ -n "$(git status --porcelain -- data/vessel.json)" ]; then
+              git add data/vessel.json
+              git commit -q -m "data: vessel $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST" || true
+              for i in 1 2 3; do
+                git pull --rebase --quiet origin "${GITHUB_REF_NAME}" && git push --quiet && break
+                sleep 5
+              done
+            fi
+            H=$(TZ=Asia/Seoul date +%-H); D=$(TZ=Asia/Seoul date +%u)
+            if [ "$D" -le 5 ] && [ "$H" -ge 8 ] && [ "$H" -le 20 ]; then STEP=900; else STEP=1800; fi
+            NOW=$(date +%s)
+            [ $(( NOW + STEP )) -ge "$END" ] && break
+            sleep "$STEP"
+          done
+      - name: Upload debug screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vessel-debug
+          path: ${{ runner.temp }}/vessel-debug
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Chain next run
+        if: always() && (inputs.minutes || '340') != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run vessel-data.yml --ref "${GITHUB_REF_NAME}" || echo "::warning::다음 실행 예약 실패 — 백업 schedule 이 재기동"

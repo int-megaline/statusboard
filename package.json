@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Megaline statusboard 데이터 수집기 (GitHub Actions 전용)",
   "dependencies": {
-    "cheerio": "1.0.0"
+    "cheerio": "1.0.0",
+    "playwright": "1.49.1"
   }
 }
