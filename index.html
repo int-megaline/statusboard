@@ -102,7 +102,9 @@ nav.menu a.mu{display:flex;align-items:center;gap:10px;padding:8px 10px}nav.menu
 .vmk{background:none;border:0}.vmk svg{overflow:visible;display:block}
 .vmk .lb{position:absolute;left:14px;top:-16px;font:700 11px var(--font-mono);color:var(--ink);white-space:nowrap;text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 3px var(--card)}
 .vmk.on svg{filter:drop-shadow(0 0 5px var(--blue2))}
-.leaflet-container{font:inherit}.leaflet-control-attribution{font-size:9.5px!important}
+.leaflet-container{font:inherit}
+.vmap .leaflet-tile-pane{filter:grayscale(1) contrast(.92) brightness(1.04)}
+.vmap.dk .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.82) contrast(.92)}.leaflet-control-attribution{font-size:9.5px!important}
 .vc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px}
 .vc.sea{border-color:color-mix(in srgb,var(--blue2) 50%,var(--line))}
 .vt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.vt b{font-size:14px;letter-spacing:.2px}
@@ -673,8 +675,9 @@ const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='d
 function needLeaflet(){if(window.L)return Promise.resolve();if(lfReq)return lfReq;
  lfReq=new Promise((ok,ng)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
   const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});return lfReq}
-function setTiles(){if(!LM)return;const u=`https://{s}.basemaps.cartocdn.com/${isDark()?'dark_all':'light_all'}/{z}/{x}/{y}{r}.png`;
- if(tiles)LM.removeLayer(tiles);tiles=L.tileLayer(u,{subdomains:'abcd',maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}).addTo(LM)}
+/* OpenStreetMap 표준 타일(키 불필요) + 흑백 필터 — 테마 전환은 CSS 필터로 처리 */
+function setTiles(){if(!LM)return;$('vmap').classList.toggle('dk',isDark());if(tiles)return;
+ tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(LM)}
 function icon(s,on){const sea=s.cond!=='IN PORT',c=sea?'var(--blue2)':'var(--green2)';
  const g=sea?`<path d="M0,-11L6,6L0,2L-6,6Z" style="fill:${c};stroke:var(--card);stroke-width:1.5" transform="rotate(${+s.hdg||0})"/>`:`<circle r="6" style="fill:${c};stroke:var(--card);stroke-width:2"/>`;
  const lo={'TAIHAN CONNECTOR':'left:12px;top:2px','MEGA PASSION':'left:auto;right:12px;top:-16px'}[s.n]||'';
@@ -743,7 +746,7 @@ function render(j){
   if(s.cond==='IN PORT'){const tA=T(s.arr.t);return `<span class="vm port" data-tip="${esc(s.n)} · ${esc(s.arr.p)} 입항 ${esc(s.arr.t)}"><b>${ab}</b> ${esc(s.arr.p)} 정박 ${Date.now()>=tA?dur(Date.now()-tA):'-'}</span>`}
   const to=(s.eta||T(s.arr.t)>Date.now())?s.arr:(s.next||null);
   return `<span class="vm sea" data-tip="${esc(s.n)} · ${esc(s.dep.p)} 출항 ${esc(s.dep.t)}"><b>${ab}</b> 항해 ${s.spd!=null?esc(s.spd)+'kn':''}${to?` → ${esc(to.p)} ETA ${esc(md(to.t))}`:''}</span>`}).join('');
- $('vnote').innerHTML=`선박: VesselLink ${esc(j.asOf||'')} KST 기준 · 시각은 KST 표기 · 카드에 커서를 올리면 제원 표시 · 지도 © OpenStreetMap · CARTO${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
+ $('vnote').innerHTML=`선박: VesselLink ${esc(j.asOf||'')} KST 기준 · 시각은 KST 표기 · 카드에 커서를 올리면 제원 표시 · 지도 © OpenStreetMap${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
  window.dispatchEvent(new Event('resize'))}
 async function load(){
  for(const u of SRC){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
