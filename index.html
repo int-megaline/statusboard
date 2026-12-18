@@ -62,6 +62,17 @@ nav.menu a.mu{display:flex;align-items:center;gap:10px;padding:8px 10px}nav.menu
 /* 선박 현황 스트립 (VesselLink) */
 .vstrip{padding:0 max(2vw,14px) 10px;max-width:1720px;margin:0 auto}
 .vhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 6px;flex-wrap:wrap}
+.vtog{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:2px 4px 2px 2px}
+.vtog:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.vtog .chev{display:inline-grid;place-items:center;width:18px;height:18px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--mut);font-size:10px;transition:transform .2s}
+.vstrip.closed .vtog .chev{transform:rotate(-90deg)}
+.vbody{display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s ease}
+.vbody>div{overflow:hidden;min-height:0}
+.vstrip.closed .vbody{grid-template-rows:0fr}
+.vstrip.closed .vhd{margin-bottom:0}
+.vstrip .vmini{display:none;font:500 10.5px var(--font-mono);color:var(--mut)}
+.vstrip.closed .vmini{display:inline}
+@media(prefers-reduced-motion:reduce){.vbody,.vtog .chev{transition:none}}
 .vhd h2{font:700 13px/1.3 "Noto Sans KR";margin:0;display:flex;align-items:center;gap:8px}
 .vhd h2 i{font:600 9.5px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:0 6px;color:var(--mut)}
 .vhd h2 i.live{color:var(--green2);border-color:var(--green2)}.vhd h2 i.warn{color:var(--warn);border-color:var(--warn)}
@@ -232,16 +243,18 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="note"><span id="fxNote"></span><span id="oilNote"></span><button type="button" id="syncNote" class="sync" title="지금 다시 조회"></button></div>
 </section>
 <section class="vstrip" id="vstrip" aria-label="선박 현황">
-  <div class="vhd"><h2>선박 현황<span id="vbadge"></span><sup><a href="#n12">12</a></sup></h2><div class="sum" id="vsum"></div></div>
+  <div class="vhd"><h2><button class="vtog" id="vtog" type="button" aria-expanded="true" aria-controls="vbody" title="선박 현황 접기/펼치기"><span class="chev" aria-hidden="true">▼</span>선박 현황</button><span id="vbadge"></span><sup><a href="#n12">12</a></sup><span class="vmini" id="vmini"></span></h2><div class="sum" id="vsum"></div></div>
+  <div class="vbody" id="vbody"><div>
   <div class="vgrid" id="vgrid"></div>
   <div class="vnote" id="vnote"></div>
+  </div></div>
 </section>
 
 <div class="app">
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v0.9.7 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v0.9.8 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="mon" id="sessions"></div>
@@ -643,6 +656,7 @@ function render(j){
     <dt>직전 항차 소요</dt><dd>${dur(T(s.arr.t)-T(s.dep.t))}</dd>
     <dt>현 위치</dt><dd>${s.pos?esc(s.pos):(atSea?'-':esc(s.arr.p)+' 항내')}</dd>
     <dt>DWT</dt><dd>${s.dwt?n0(s.dwt)+' t':'-'}</dd></dl></article>`}).join('');
+ $('vmini').textContent=S.filter(s=>s.cond!=='IN PORT').map(s=>`${s.n} ${s.spd!=null?s.spd+'kn':''}${s.next?' → '+s.next.p:''}`).join(' · ');
  $('vnote').innerHTML=`선박: VesselLink ${esc(j.asOf||'')} KST 기준 · 시각은 KST 표기 · 카드에 커서를 올리면 제원 표시${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
  window.dispatchEvent(new Event('resize'))}
 async function load(){
@@ -650,6 +664,14 @@ async function load(){
   const r=await fetch(u+'?t='+Math.floor(Date.now()/60e3),{cache:'no-store',signal:ctl.signal});clearTimeout(tm);
   if(!r.ok)continue;const j=await r.json();if(!j||!Array.isArray(j.ships)||!j.ships.length)continue;
   if(!last||Date.parse(j.updatedAt||0)>=Date.parse(last.updatedAt||0)){last=j;from='live';render(j)}return}catch(e){}}}
+/* 아코디언: 접기/펼치기 — 상태는 브라우저에 기억 */
+const KEY='mgVesselCollapsed',box=$('vstrip'),tog=$('vtog');
+const setOpen=(open,save)=>{box.classList.toggle('closed',!open);tog.setAttribute('aria-expanded',open);
+ if(save)try{localStorage.setItem(KEY,open?'0':'1')}catch(e){}
+ setTimeout(()=>window.dispatchEvent(new Event('resize')),280)};
+let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+setOpen(saved!=='1',false);
+tog.addEventListener('click',()=>setOpen(box.classList.contains('closed'),true));
 render(VES0);
 load();setInterval(()=>{if(!document.hidden)load();else if(last)render(last)},5*60e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
