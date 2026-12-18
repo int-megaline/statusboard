@@ -89,14 +89,17 @@ async function barText(page) {
 
 async function openSelector(page) {
   // 상단 선박명(▾) 클릭 → 선박 선택 목록
-  const listText = () => page.evaluate(() => {
-    const el = [...document.querySelectorAll('body *')].find(e => e.children.length && /SHIP NAME/.test(e.innerText) && /DEPARTURE/.test(e.innerText) && /ARRIVAL/.test(e.innerText)
-      && ![...e.children].some(c => /SHIP NAME/.test(c.innerText) && /ARRIVAL/.test(c.innerText)));
+  const listText = () => page.evaluate(names => {
+    // 선박명·일시가 모두 들어 있는 보이는 요소 중 가장 작은 컨테이너 (숨은 템플릿 제외)
+    const ok = e => { const t = e.innerText || ''; const r = e.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && /SHIP NAME/.test(t) && /\d{4}-\d\d-\d\d \d\d:\d\d/.test(t) && names.filter(n => t.includes(n)).length >= 2; };
+    const all = [...document.querySelectorAll('body *')].filter(ok);
+    const el = all.find(e => ![...e.children].some(ok)) || all.pop();
     return el ? el.innerText : '';
-  });
+  }, Object.keys(PART));
   for (let k = 0; k < 3; k++) {
     let t = await listText();
-    if (t && (parseList(t).length || k === 2)) return t;
+    if (t && parseList(t).length) return t;
     const names = Object.keys(PART);
     const hit = await page.evaluate(names => {
       const el = [...document.querySelectorAll('body *')].find(e => { const r = e.getBoundingClientRect();
