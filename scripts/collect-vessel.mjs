@@ -134,6 +134,30 @@ export function fromPos(raw, name) {
   return o;
 }
 
+/* 진행 중 항차 보정 — 선박 선택 목록은 '마지막 완료 항차'만 보여 주므로,
+   항해 중인 선박은 NOTICES의 PASSAGE_PLAN(출항지·출항시각·목적지·ETA)과 LAST/DEPATURE로 현재 항차를 채움 */
+export function applyLeg(s, raw) {
+  if (!raw || s.cond === 'IN PORT') return s;
+  const lastArr = Date.parse(s.arr.t.replace(' ', 'T') + ':00+09:00');
+  const pp = (Array.isArray(raw.notices) ? raw.notices : [])
+    .filter(e => e && e.EVENT_TYPE === 'PASSAGE_PLAN' && e.DEPARTURE_PORT_NAME && e.DEPARTURE_TIEM_UTC)
+    .sort((a, b) => Date.parse(b.EVENT_TIME_UTC) - Date.parse(a.EVENT_TIME_UTC))[0];
+  let leg = null;
+  if (pp && Date.parse(pp.DEPARTURE_TIEM_UTC) > lastArr - 3600e3) {
+    leg = { dep: { p: pp.DEPARTURE_PORT_NAME, t: kst(pp.DEPARTURE_TIEM_UTC) },
+      arr: pp.ARRIVAL_PORT_NAME ? { p: pp.ARRIVAL_PORT_NAME, t: pp.ARRIVAL_TIME_UTC ? kst(pp.ARRIVAL_TIME_UTC) : null } : null, src: 'PASSAGE_PLAN' };
+  } else if (raw.dep && raw.dep.beginPortName && raw.dep.beginDateTimeUtc) {
+    const iso = raw.dep.beginDateTimeUtc.replace(' ', 'T') + 'Z';
+    if (Date.parse(iso) > lastArr - 3600e3) leg = { dep: { p: raw.dep.beginPortName, t: kst(iso) }, arr: null, src: 'DEPARTURE' };
+  }
+  if (!leg) return s;
+  if (!leg.arr && s.next) leg.arr = { p: s.next.p, t: s.next.t };           // 목적지 미입력 시 AIS 목적지·ETA
+  if (!leg.arr) leg.arr = { p: '미정', t: null };
+  const d0 = Date.parse(leg.dep.t.replace(' ', 'T') + ':00+09:00'), d1 = leg.arr.t ? Date.parse(leg.arr.t.replace(' ', 'T') + ':00+09:00') : NaN;
+  const prog = isFinite(d1) && d1 > d0 ? Math.max(0, Math.min(99, Math.round((Date.now() - d0) / (d1 - d0) * 100))) : 0;
+  return { ...s, prev: { dep: s.dep, arr: s.arr }, dep: leg.dep, arr: leg.arr, eta: true, prog, legSrc: leg.src };
+}
+
 async function main() {
   if (!EMAIL || !PASS) throw new Error('VESSELLINK_EMAIL / VESSELLINK_PASSWORD 시크릿 미설정');
   let prev = {};
@@ -143,7 +167,17 @@ async function main() {
   const page = await ctx.newPage();
   // 지도용 최신 위치 응답(LAST_SHIP_POSITION) 확보 — 상단 정보바에 위치가 없을 때 보조로 사용
   const posRaw = [];
-  page.on('response', async r => { if (/LAST_SHIP_POSITION/i.test(r.url())) { try { const j = await r.json(); posRaw.push(...(Array.isArray(j) ? j : [j])); } catch {} } });
+  const legRaw = {}; // 콜사인별 NOTICES(PASSAGE_PLAN) · LAST/DEPATURE 응답
+  page.on('response', async r => {
+    const u = r.url();
+    try {
+      if (/LAST_SHIP_POSITION/i.test(u)) { const j = await r.json(); posRaw.push(...(Array.isArray(j) ? j : [j])); return; }
+      let m = u.match(/SUMMARY\/NOTICES\/([^/?]+)/i);
+      if (m) { (legRaw[m[1]] ||= {}).notices = await r.json(); return; }
+      m = u.match(/LAST\/DEPATURE\/([^/?]+)/i);
+      if (m) (legRaw[m[1]] ||= {}).dep = await r.json();
+    } catch {}
+  });
   const errors = [];
   let ships = [];
   try {
@@ -167,10 +201,10 @@ async function main() {
     }
   } finally { await browser.close(); }
 
-  const list = ships.map(s => ({ ...s, ...(PART[s.n] || {}), ...fromPos(posRaw, s.n) }));
+  const list = ships.map(s => applyLeg({ ...s, ...(PART[s.n] || {}), ...fromPos(posRaw, s.n) }, legRaw[(PART[s.n] || {}).cs]));
   const asOf = list.map(s => s.upd).filter(Boolean).sort().pop() || null;
   const out = { schema: 1, src: SITE, tz: 'KST', asOf, ships: list, errors, checkedAt: new Date().toISOString() };
-  const sig = o => JSON.stringify((o.ships || []).map(s => [s.n, s.cond, s.dep?.t, s.arr?.t, s.arr?.p, s.prog, s.spd, s.pos, s.upd, s.next?.p, s.next?.t]));
+  const sig = o => JSON.stringify((o.ships || []).map(s => [s.n, s.cond, s.dep?.t, s.arr?.t, s.arr?.p, s.spd, s.pos, s.upd, s.next?.p, s.next?.t, s.eta]));
   const changed = sig(out) !== sig(prev);
   const HEARTBEAT = 25 * 60e3;
   const fresh = prev.checkedAt && Date.now() - Date.parse(prev.checkedAt) < HEARTBEAT;
