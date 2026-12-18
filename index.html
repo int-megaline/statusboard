@@ -632,13 +632,13 @@ function render(j){
  $('vgrid').innerHTML=S.map(s=>{
   const atSea=s.cond!=='IN PORT',arrived=Date.now()>=T(s.arr.t);
   const st=atSea?`<span class="st sea">${s.cond==='UNDERWAY'||s.cond==='AT SEA'?'운항중':esc(s.cond)}</span>`:'<span class="st port">정박중</span>';
-  const nx=s.next?`<b>${esc(s.next.p)}</b>${esc(md(s.next.t))}`:(atSea?'<b>항해중</b>차기 기항지 미등록':'<b>미정</b>차기 항차 미등록');
-  const tip=[s.loa?`LOA ${s.loa}m × B ${s.b}m`:'',s.dwt?`DWT ${n0(s.dwt)}t`:'',s.mcr?`M/E MCR ${n0(s.mcr)}kW`:'',s.upd?`최종 수신 ${s.upd}`:''].filter(Boolean).join(' · ');
+  const nx=s.next?`<b>${esc(s.next.p)}</b>ETA ${esc(md(s.next.t))}`:(atSea?'<b>항해중</b>차기 기항지 미등록':'<b>미정</b>차기 항차 미등록');
+  const tip=[s.loa?`LOA ${s.loa}m × B ${s.b}m`:'',s.dwt?`DWT ${n0(s.dwt)}t`:'',s.mcr?`M/E MCR ${n0(s.mcr)}kW`:'',s.posAt?`위치 ${s.posAt} (${s.posSrc||''})`:'',s.next?`차기: AIS 목적지 ${s.next.code||s.next.p} · ETA ${s.next.t}`:'',s.upd?`최종 수신 ${s.upd}`:''].filter(Boolean).join(' · ');
   return `<article class="vc ${atSea?'sea':'port'}" data-tip="${esc(tip)}">
    <div class="vt"><div><b>${esc(s.n)}</b><span class="cs">${esc(s.cs||'')}</span></div>${st}</div>
    <div class="rt"><div class="p">${esc(s.dep.p)}<span>${esc(md(s.dep.t))}</span></div><div class="ar">→</div><div class="p r">${esc(s.arr.p)}<span>${esc(md(s.arr.t))}</span></div></div>
    <div class="pb" role="progressbar" aria-valuenow="${+s.prog||0}" aria-valuemin="0" aria-valuemax="100" aria-label="항차 진행률"><span style="width:${Math.min(100,+s.prog||0)}%"></span></div>
-   <div class="sch"><div class="done"><i></i><b>출항</b>${esc(md(s.dep.t))}</div><div class="${arrived?'done':'now'}"><i></i><b>입항</b>${esc(md(s.arr.t))}</div><div class="${atSea?'now':''}"><i></i>${nx}</div></div>
+   <div class="sch"><div class="done"><i></i><b>출항</b>${esc(md(s.dep.t))}</div><div class="${arrived?'done':'now'}"><i></i><b>입항</b>${esc(md(s.arr.t))}</div><div class="${atSea||s.next?'now':''}"><i></i>${nx}</div></div>
    <dl class="kv"><dt>${atSea?'현재 속력':'정박 경과'}</dt><dd>${atSea?(s.spd!=null?s.spd+' kn':'-'):(arrived?dur(Date.now()-T(s.arr.t)):'-')}</dd>
     <dt>직전 항차 소요</dt><dd>${dur(T(s.arr.t)-T(s.dep.t))}</dd>
     <dt>현 위치</dt><dd>${s.pos?esc(s.pos):(atSea?'-':esc(s.arr.p)+' 항내')}</dd>

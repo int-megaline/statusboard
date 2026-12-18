@@ -113,6 +113,27 @@ async function readRows(page) {
   return (await rows.allInnerTexts()).map(parseRow).filter(Boolean);
 }
 
+/* LAST_SHIP_POSITION 응답 → 최신 위치·속력 + AIS 목적지/ETA(차기 일정) */
+const LOCODE = { KRKHN: 'Gohyeon/Geoje', CNRCG: 'Rongcheng', KROKP: 'Okpo/Geoje', KRPUS: 'Busan', KRMAS: 'Masan', CNYNT: 'Yantai' };
+const kst = iso => { const d = new Date(Date.parse(iso) + 9 * 3600e3); return isNaN(d) ? null : d.toISOString().slice(0, 16).replace('T', ' '); };
+const dms = (v, p, n) => { const a = Math.abs(v), d = Math.floor(a); return `${d}°${((a - d) * 60).toFixed(3)}′${v >= 0 ? p : n}`; };
+export function fromPos(raw, name) {
+  const arr = Array.isArray(raw) ? raw : (raw && Object.values(raw).find(Array.isArray)) || [];
+  const cur = arr.flatMap(x => x && Array.isArray(x.CURRENT) ? x.CURRENT : []).filter(c => c && c.SHIP_NAME === name && isFinite(c.LAT) && isFinite(c.LON));
+  if (!cur.length) return {};
+  const live = cur.filter(c => c.POSITION_TAG !== 'NOON_REPORT').sort((a, b) => Date.parse(b.TIME_STAMP_UTC) - Date.parse(a.TIME_STAMP_UTC))[0]
+    || cur.sort((a, b) => Date.parse(b.TIME_STAMP_UTC) - Date.parse(a.TIME_STAMP_UTC))[0];
+  const o = { pos: `${dms(live.LAT, 'N', 'S')} ${dms(live.LON, 'E', 'W')}`, lat: +live.LAT.toFixed(5), lon: +live.LON.toFixed(5),
+    posAt: kst(live.TIME_STAMP_UTC), posSrc: live.POSITION_TAG, hdg: live.SHIP_HEADING ?? null };
+  if (isFinite(live.SHIP_SPEED)) o.spd = live.SHIP_SPEED;
+  const ais = cur.find(c => c.DESTINATION && c.ETA);
+  if (ais && Date.parse(ais.ETA) > Date.now() - 6 * 3600e3) {
+    const code = String(ais.DESTINATION).trim().toUpperCase();
+    o.next = { p: LOCODE[code.replace(/\s+/g, '')] || code, code, t: kst(ais.ETA), src: 'AIS' };
+  }
+  return o;
+}
+
 async function main() {
   if (!EMAIL || !PASS) throw new Error('VESSELLINK_EMAIL / VESSELLINK_PASSWORD 시크릿 미설정');
   let prev = {};
@@ -121,8 +142,8 @@ async function main() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, locale: 'en-US', timezoneId: 'Asia/Seoul' });
   const page = await ctx.newPage();
   // 지도용 최신 위치 응답(LAST_SHIP_POSITION) 확보 — 상단 정보바에 위치가 없을 때 보조로 사용
-  let posRaw = null;
-  page.on('response', async r => { if (/LAST_SHIP_POSITION/i.test(r.url())) { try { posRaw = await r.json(); } catch {} } });
+  const posRaw = [];
+  page.on('response', async r => { if (/LAST_SHIP_POSITION/i.test(r.url())) { try { const j = await r.json(); posRaw.push(...(Array.isArray(j) ? j : [j])); } catch {} } });
   const errors = [];
   let ships = [];
   try {
@@ -144,16 +165,12 @@ async function main() {
         Object.assign(s, parseBar(await barText(page)));
       } catch (e) { errors.push(`${s.n} 위치: ${e.message.split('\n')[0]}`); }
     }
-    if (posRaw && process.env.VESSEL_DEBUG_POS) {
-      const a = Array.isArray(posRaw) ? posRaw : Object.values(posRaw).find(Array.isArray) || [posRaw];
-      console.log('위치 응답 구조:', JSON.stringify(a[0]).replace(/"(lat|lon|LAT|LON)[^"]*":-?[\d.]+/gi, m => m).slice(0, 900));
-    }
   } finally { await browser.close(); }
 
-  const list = ships.map(s => ({ ...s, ...(PART[s.n] || {}) }));
+  const list = ships.map(s => ({ ...s, ...(PART[s.n] || {}), ...fromPos(posRaw, s.n) }));
   const asOf = list.map(s => s.upd).filter(Boolean).sort().pop() || null;
   const out = { schema: 1, src: SITE, tz: 'KST', asOf, ships: list, errors, checkedAt: new Date().toISOString() };
-  const sig = o => JSON.stringify((o.ships || []).map(s => [s.n, s.cond, s.dep?.t, s.arr?.t, s.arr?.p, s.prog, s.spd, s.pos, s.upd]));
+  const sig = o => JSON.stringify((o.ships || []).map(s => [s.n, s.cond, s.dep?.t, s.arr?.t, s.arr?.p, s.prog, s.spd, s.pos, s.upd, s.next?.p, s.next?.t]));
   const changed = sig(out) !== sig(prev);
   const HEARTBEAT = 25 * 60e3;
   const fresh = prev.checkedAt && Date.now() - Date.parse(prev.checkedAt) < HEARTBEAT;
