@@ -45,6 +45,7 @@ jobs:
           VESSELLINK_PASSWORD: ${{ secrets.VESSELLINK_PASSWORD }}
           VESSEL_DEBUG_DIR: ${{ runner.temp }}/vessel-debug
           MINUTES: ${{ inputs.minutes || '340' }}
+          VESSEL_DEBUG_POS: ${{ inputs.minutes == '1' && '1' || '' }}
         run: |
           git config user.name  "megaline-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

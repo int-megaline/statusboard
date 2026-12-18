@@ -120,6 +120,9 @@ async function main() {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, locale: 'en-US', timezoneId: 'Asia/Seoul' });
   const page = await ctx.newPage();
+  // 지도용 최신 위치 응답(LAST_SHIP_POSITION) 확보 — 상단 정보바에 위치가 없을 때 보조로 사용
+  let posRaw = null;
+  page.on('response', async r => { if (/LAST_SHIP_POSITION/i.test(r.url())) { try { posRaw = await r.json(); } catch {} } });
   const errors = [];
   let ships = [];
   try {
@@ -140,6 +143,10 @@ async function main() {
         await sleep(3500);
         Object.assign(s, parseBar(await barText(page)));
       } catch (e) { errors.push(`${s.n} 위치: ${e.message.split('\n')[0]}`); }
+    }
+    if (posRaw && process.env.VESSEL_DEBUG_POS) {
+      const a = Array.isArray(posRaw) ? posRaw : Object.values(posRaw).find(Array.isArray) || [posRaw];
+      console.log('위치 응답 구조:', JSON.stringify(a[0]).replace(/"(lat|lon|LAT|LON)[^"]*":-?[\d.]+/gi, m => m).slice(0, 900));
     }
   } finally { await browser.close(); }
 
