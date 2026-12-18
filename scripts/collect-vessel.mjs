@@ -23,7 +23,7 @@ const isDT = s => /^\d{4}-\d\d-\d\d \d\d:\d\d/.test(s || '');
 
 /* 선박 선택 목록(SHIP NAME · CONDITION · DEPARTURE · ARRIVAL · PROGRESS · UPDATE) 텍스트 → 선박 배열 */
 export function parseList(text) {
-  const L = text.split('\n').map(s => s.trim()).filter(Boolean);
+  const L = text.split(/[\n\t]+/).map(s => s.trim()).filter(Boolean);
   const ships = [];
   for (let i = 0; i < L.length; i++) {
     const cond = L[i + 2];
@@ -96,7 +96,7 @@ async function openSelector(page) {
   });
   for (let k = 0; k < 3; k++) {
     let t = await listText();
-    if (t && parseList(t).length) return t;
+    if (t && (parseList(t).length || k === 2)) return t;
     const names = Object.keys(PART);
     const hit = await page.evaluate(names => {
       const el = [...document.querySelectorAll('body *')].find(e => { const r = e.getBoundingClientRect();
@@ -123,8 +123,9 @@ async function main() {
   try {
     await login(page, ctx);
     await sleep(3000);
-    ships = parseList(await openSelector(page));
-    if (!ships.length) throw new Error('선박 목록 파싱 결과 없음');
+    const lt = await openSelector(page);
+    ships = parseList(lt);
+    if (!ships.length) { await shot(page, 'parse-empty'); console.log('목록 텍스트(앞부분):', JSON.stringify(lt.slice(0, 700))); throw new Error('선박 목록 파싱 결과 없음'); }
     // 선박별 상단 정보바(속력·위치) — 목록에서 선박 선택
     for (const s of ships) {
       try {
