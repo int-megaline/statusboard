@@ -87,31 +87,30 @@ async function barText(page) {
   }).map(e => e.innerText).sort((a, b) => b.length - a.length)[0] || '');
 }
 
+/* 선박 선택 패널 한 행 → 선박 (예: "MEGA TRUST OTHER UNDERWAY Gohyeon/Geoje 2026-12-14 07:30 Rongcheng 2026-12-16 08:30 100 % 2026-12-18 11:50") */
+const DT = '(\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d)(?::\\d\\d)?';
+const ROW = new RegExp(`^(.+?) (\\S+) (${CONDS.join('|')}) (.+?) ${DT} (.+?) ${DT} (\\d+(?:\\.\\d+)?) ?%(?: ${DT})?`, 'i');
+export function parseRow(text) {
+  const m = String(text).replace(/\s+/g, ' ').trim().match(ROW);
+  if (!m) return null;
+  return { n: m[1], type: m[2], cond: m[3].toUpperCase(), dep: { p: m[4], t: m[5] }, arr: { p: m[6], t: m[7] }, prog: Number(m[8]), upd: m[9] || null };
+}
+
+const ROWS = '.ship-select-panel-content .table-ship-select.list .ship-list';
 async function openSelector(page) {
-  // 상단 선박명(▾) 클릭 → 선박 선택 목록
-  const listText = () => page.evaluate(names => {
-    // 선박명·일시가 모두 들어 있는 보이는 요소 중 가장 작은 컨테이너 (숨은 템플릿 제외)
-    const ok = e => { const t = e.innerText || ''; const r = e.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && /SHIP NAME/.test(t) && /\d{4}-\d\d-\d\d \d\d:\d\d/.test(t) && names.filter(n => t.includes(n)).length >= 2; };
-    const all = [...document.querySelectorAll('body *')].filter(ok);
-    const el = all.find(e => ![...e.children].some(ok)) || all.pop();
-    return el ? el.innerText : '';
-  }, Object.keys(PART));
+  // 상단 선박명(▾, .ship-select-collapse-btn) → 선박 선택 패널
   for (let k = 0; k < 3; k++) {
-    let t = await listText();
-    if (t && parseList(t).length) return t;
-    const names = Object.keys(PART);
-    const hit = await page.evaluate(names => {
-      const el = [...document.querySelectorAll('body *')].find(e => { const r = e.getBoundingClientRect();
-        return r.top >= 0 && r.top < 50 && r.left > 80 && r.left < 400 && e.children.length <= 2 && names.includes(e.innerText.trim()); });
-      if (!el) return false; el.click(); return true;
-    }, names);
-    if (!hit) await page.mouse.click(168, 22);
+    const rows = page.locator(ROWS);
+    if (await rows.first().isVisible().catch(() => false)) return rows;
+    await page.locator('.ship-select-collapse-btn').first().click({ timeout: 5000 }).catch(() => {});
     await sleep(2500);
   }
-  const t = await listText();
-  if (!t) { await shot(page, 'list-missing'); throw new Error('선박 선택 목록을 찾지 못함 — 화면 구조 변경 가능성'); }
-  return t;
+  await shot(page, 'list-missing');
+  throw new Error('선박 선택 목록을 찾지 못함 — 화면 구조 변경 가능성');
+}
+async function readRows(page) {
+  const rows = await openSelector(page);
+  return (await rows.allInnerTexts()).map(parseRow).filter(Boolean);
 }
 
 async function main() {
@@ -119,22 +118,25 @@ async function main() {
   let prev = {};
   try { prev = JSON.parse(await readFile(OUT, 'utf8')); } catch {}
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1215, height: 980 }, locale: 'en-US', timezoneId: 'Asia/Seoul' });
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, locale: 'en-US', timezoneId: 'Asia/Seoul' });
   const page = await ctx.newPage();
   const errors = [];
   let ships = [];
   try {
     await login(page, ctx);
     await sleep(3000);
-    const lt = await openSelector(page);
-    ships = parseList(lt);
-    if (!ships.length) { await shot(page, 'parse-empty'); console.log('목록 텍스트(앞부분):', JSON.stringify(lt.slice(0, 700))); throw new Error('선박 목록 파싱 결과 없음'); }
+    ships = await readRows(page);
+    if (!ships.length) {
+      await shot(page, 'parse-empty');
+      const raw = await page.locator(ROWS).allInnerTexts().catch(() => []);
+      console.log('목록 행 텍스트:', JSON.stringify(raw.map(t => t.replace(/\s+/g, ' ').slice(0, 160))));
+      throw new Error('선박 목록 파싱 결과 없음');
+    }
     // 선박별 상단 정보바(속력·위치) — 목록에서 선박 선택
     for (const s of ships) {
       try {
-        const t = await openSelector(page);
-        if (!t) break;
-        await page.locator(`text="${s.n}"`).last().click({ timeout: 5000 });
+        const rows = await openSelector(page);
+        await rows.filter({ hasText: s.n }).first().click({ timeout: 5000 });
         await sleep(3500);
         Object.assign(s, parseBar(await barText(page)));
       } catch (e) { errors.push(`${s.n} 위치: ${e.message.split('\n')[0]}`); }
