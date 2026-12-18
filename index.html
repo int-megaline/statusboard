@@ -84,7 +84,25 @@ nav.menu a.mu{display:flex;align-items:center;gap:10px;padding:8px 10px}nav.menu
 .vhd h2 i.live{color:var(--green2);border-color:var(--green2)}.vhd h2 i.warn{color:var(--warn);border-color:var(--warn)}
 .vhd .sum{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pill{font:500 10.5px var(--font-mono);border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mut);background:var(--card)}.pill b{color:var(--ink)}
-.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.vlay{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+.vc{cursor:pointer;transition:box-shadow .15s}.vc.on{box-shadow:0 0 0 2px var(--blue2)}
+.gm{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 11px var(--font-mono);color:var(--mut);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--soft)}
+.gm b{font:600 11px "Noto Sans KR";color:var(--blue2);white-space:nowrap}.gm:hover{border-color:var(--blue2)}.gm:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.vmap{position:relative;min-height:340px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--soft)}
+#vmapc{position:absolute;inset:0;background:var(--soft)}
+.vmap .mt2{position:absolute;top:10px;right:10px;z-index:500;display:flex;gap:6px}
+.vmap .mt2 button{all:unset;cursor:pointer;font-size:12px;padding:6px 10px;border-radius:9px;background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow)}
+.vmap .mt2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.vmap .mt2 button:focus-visible{outline:2px solid var(--blue2)}
+.vmap .mleg{position:absolute;left:10px;bottom:22px;z-index:500;display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--mut);background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);border-radius:9px;padding:4px 9px}
+.vmap .mleg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--green2)}
+.vmap .mleg span.s::before{background:var(--blue2);border-radius:2px;transform:rotate(45deg)}
+.vmap .mleg span.r::before{width:14px;height:0;border-radius:0;border-top:2px dashed var(--blue2);background:none;vertical-align:3px}
+.vmap .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:12px}
+.vmk{background:none;border:0}.vmk svg{overflow:visible;display:block}
+.vmk .lb{position:absolute;left:14px;top:-16px;font:700 11px var(--font-mono);color:var(--ink);white-space:nowrap;text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 3px var(--card)}
+.vmk.on svg{filter:drop-shadow(0 0 5px var(--blue2))}
+.leaflet-container{font:inherit}.leaflet-control-attribution{font-size:9.5px!important}
 .vc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px}
 .vc.sea{border-color:color-mix(in srgb,var(--blue2) 50%,var(--line))}
 .vt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.vt b{font-size:14px;letter-spacing:.2px}
@@ -105,7 +123,7 @@ nav.menu a.mu{display:flex;align-items:center;gap:10px;padding:8px 10px}nav.menu
 .sch b{display:block;color:var(--ink);font-size:11px}
 .vc .kv{border-top:1px dashed var(--line);padding-top:6px;font-size:11.5px;gap:1px 10px}
 .vstrip .vnote{font-size:10.5px;color:var(--mut);text-align:right;margin-top:6px}
-@media(max-width:1099px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.vlay{grid-template-columns:1fr}.vmap{order:-1;min-height:320px}}
 @media(max-width:560px){.vgrid{grid-template-columns:1fr;gap:6px}}
 /* 레이아웃 */
 .app{display:grid;grid-template-columns:1fr;gap:14px;padding:14px max(2vw,14px) 30px;max-width:1720px;margin:0 auto}
@@ -251,7 +269,12 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
 <section class="vstrip" id="vstrip" aria-label="선박 현황">
   <div class="vhd"><h2><button class="vtog" id="vtog" type="button" aria-expanded="true" aria-controls="vbody" title="선박 현황 접기/펼치기"><span class="chev" aria-hidden="true">▼</span>선박 현황</button><span id="vbadge"></span><sup><a href="#n12">12</a></sup><span class="vmini" id="vmini"></span></h2><div class="sum" id="vsum"></div></div>
   <div class="vbody" id="vbody"><div>
-  <div class="vgrid" id="vgrid"></div>
+  <div class="vlay">
+   <div class="vgrid" id="vgrid"></div>
+   <div class="vmap" id="vmap"><div id="vmapc" role="region" aria-label="선박 위치 지도"><div class="msg">지도 불러오는 중…</div></div>
+    <div class="mt2" role="group" aria-label="지도 범위"><button id="zAll" type="button" aria-pressed="true">전체 해역</button><button id="zKr" type="button" aria-pressed="false">부산·거제</button></div>
+    <div class="mleg"><span>정박</span><span class="s">항해(선수 방향)</span><span class="r">항로(진행/예정)</span></div></div>
+  </div>
   <div class="vnote" id="vnote"></div>
   </div></div>
 </section>
@@ -260,7 +283,7 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v0.9.9 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v1.0.0 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="mon" id="sessions"></div>
@@ -631,16 +654,62 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const SRC=['data/vessel.json','https://raw.githubusercontent.com/int-megaline/statusboard/main/data/vessel.json'];
 /* 오프라인·최초 접속용 스냅샷 (VesselLink 2026-12-18 11:29 KST) */
 const VES0={"schema":1,"src":"https://vessellink.com/#/","tz":"KST","asOf":"2026-12-18 11:29","ships":[
- {"n":"MEGA PASSION","cs":"DSQU2","cond":"IN PORT","dep":{"p":"Yantai","t":"2026-12-12 15:00"},"arr":{"p":"Okpo/Geoje","t":"2026-12-17 09:30"},"prog":100,"upd":"2026-12-18 11:28","loa":203,"b":63,"dwt":41448,"mcr":8000,"spd":null,"pos":null},
- {"n":"MEGA TRUST","cs":"DSQH4","cond":"UNDERWAY","dep":{"p":"Rongcheng","t":"2026-12-17 14:00"},"arr":{"p":"Gohyeon/Geoje","t":"2026-12-19 18:00"},"eta":true,"prev":{"dep":{"p":"Gohyeon/Geoje","t":"2026-12-14 07:30"},"arr":{"p":"Rongcheng","t":"2026-12-16 08:30"}},"prog":47,"upd":"2026-12-18 11:25","loa":148,"b":44,"dwt":19118,"mcr":7800,"spd":9.1,"pos":"35°4.340′N 125°17.385′E"},
- {"n":"PALOS","cs":"D7KA","cond":"IN PORT","dep":{"p":"Gamcheon/Busan","t":"2026-12-01 04:54"},"arr":{"p":"Busan","t":"2026-12-01 09:42"},"prog":100,"upd":"2026-12-18 11:25","loa":90,"b":28,"dwt":6209,"mcr":2610,"spd":null,"pos":"35°5.924′N 129°2.707′E"},
- {"n":"TAIHAN CONNECTOR","cs":"D8FK","cond":"IN PORT","dep":{"p":"Masan","t":"2026-11-11 23:48"},"arr":{"p":"Gamcheon/Busan","t":"2026-12-02 15:36"},"prog":100,"upd":"2026-12-18 11:29","loa":138.35,"b":27.45,"dwt":8347,"mcr":null,"spd":null,"pos":null}],
+ {"n":"MEGA PASSION","cs":"DSQU2","cond":"IN PORT","dep":{"p":"Yantai","t":"2026-12-12 15:00"},"arr":{"p":"Okpo/Geoje","t":"2026-12-17 09:30"},"prog":100,"upd":"2026-12-18 11:28","loa":203,"b":63,"dwt":41448,"mcr":8000,"spd":0,"lat":34.88365,"lon":128.70981,"hdg":39,"posAt":"2026-12-18 14:48","pos":null},
+ {"n":"MEGA TRUST","cs":"DSQH4","cond":"UNDERWAY","dep":{"p":"Rongcheng","t":"2026-12-17 14:00"},"arr":{"p":"Gohyeon/Geoje","t":"2026-12-19 18:00"},"eta":true,"prev":{"dep":{"p":"Gohyeon/Geoje","t":"2026-12-14 07:30"},"arr":{"p":"Rongcheng","t":"2026-12-16 08:30"}},"prog":47,"upd":"2026-12-18 11:25","loa":148,"b":44,"dwt":19118,"mcr":7800,"spd":9.9,"lat":34.69001,"lon":125.55793,"hdg":181,"posAt":"2026-12-18 14:20","pos":null},
+ {"n":"PALOS","cs":"D7KA","cond":"IN PORT","dep":{"p":"Gamcheon/Busan","t":"2026-12-01 04:54"},"arr":{"p":"Busan","t":"2026-12-01 09:42"},"prog":100,"upd":"2026-12-18 11:25","loa":90,"b":28,"dwt":6209,"mcr":2610,"spd":0.1,"lat":35.09874,"lon":129.04515,"hdg":347,"posAt":"2026-12-18 14:25","pos":null},
+ {"n":"TAIHAN CONNECTOR","cs":"D8FK","cond":"IN PORT","dep":{"p":"Masan","t":"2026-11-11 23:48"},"arr":{"p":"Gamcheon/Busan","t":"2026-12-02 15:36"},"prog":100,"upd":"2026-12-18 11:29","loa":138.35,"b":27.45,"dwt":8347,"mcr":null,"spd":0,"lat":35.05167,"lon":129,"hdg":164,"posAt":"2026-12-18 14:48","pos":null}],
  "errors":[],"checkedAt":"2026-12-18T02:29:00.000Z","updatedAt":"2026-12-18T02:29:00.000Z"};
 const T=s=>new Date(String(s).replace(' ','T')+':00+09:00');
 const md=s=>s?String(s).slice(5,10).replace('-','.')+' '+String(s).slice(11,16):'-';
 const dur=ms=>{if(!isFinite(ms))return '-';const h=Math.max(0,Math.round(ms/36e5)),d=Math.floor(h/24),r=h%24;return d?`${d}일 ${r}시간`:`${r}시간`};
 const n0=v=>Number(v).toLocaleString('ko-KR');
 const ABBR={'MEGA TRUST':'METR','MEGA PASSION':'MEPA','PALOS':'PLOS','TAIHAN CONNECTOR':'CNTR'};
+const dm=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a);return `${d}°${((a-d)*60).toFixed(2)}′${v>=0?p:n}`};
+const dmsTxt=(la,lo)=>`${dm(la,'N','S')} ${dm(lo,'E','W')}`;
+/* ===== 선박 위치 지도: Leaflet + CARTO 흑백 타일 (키 불필요) ===== */
+const PORTXY={'Rongcheng':[36.88,122.42],'Yantai':[37.55,121.40],'Gohyeon/Geoje':[34.88,128.62],'Okpo/Geoje':[34.89,128.69],'Busan':[35.10,129.04],'Gamcheon/Busan':[35.08,129.00],'Masan':[35.19,128.57]};
+let LM=null,tiles=null,layer=null,mkrs={},selN=null,zoomV='all',lastS=[],lfReq=null;
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function needLeaflet(){if(window.L)return Promise.resolve();if(lfReq)return lfReq;
+ lfReq=new Promise((ok,ng)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
+  const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});return lfReq}
+function setTiles(){if(!LM)return;const u=`https://{s}.basemaps.cartocdn.com/${isDark()?'dark_all':'light_all'}/{z}/{x}/{y}{r}.png`;
+ if(tiles)LM.removeLayer(tiles);tiles=L.tileLayer(u,{subdomains:'abcd',maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}).addTo(LM)}
+function icon(s,on){const sea=s.cond!=='IN PORT',c=sea?'var(--blue2)':'var(--green2)';
+ const g=sea?`<path d="M0,-11L6,6L0,2L-6,6Z" style="fill:${c};stroke:var(--card);stroke-width:1.5" transform="rotate(${+s.hdg||0})"/>`:`<circle r="6" style="fill:${c};stroke:var(--card);stroke-width:2"/>`;
+ const lo={'TAIHAN CONNECTOR':'left:12px;top:2px','MEGA PASSION':'left:auto;right:12px;top:-16px'}[s.n]||'';
+ return L.divIcon({className:'vmk'+(on?' on':''),iconSize:[0,0],html:`<svg width="30" height="30" viewBox="-15 -15 30 30" style="position:absolute;left:-15px;top:-15px">${g}</svg><span class="lb" style="${lo}">${esc(ABBR[s.n]||s.n)}</span>`})}
+function bounds(v){const pts=lastS.filter(s=>isFinite(s.lat)).map(s=>[+s.lat,+s.lon]);
+ if(v==='kr')return L.latLngBounds([[34.6,128.3],[35.4,129.3]]);
+ lastS.filter(s=>s.cond!=='IN PORT').forEach(s=>{if(PORTXY[s.dep.p])pts.push(PORTXY[s.dep.p]);if(s.arr&&PORTXY[s.arr.p])pts.push(PORTXY[s.arr.p])});
+ return pts.length?L.latLngBounds(pts):L.latLngBounds([[33,124],[38,130]])}
+function setZoom(v,anim){zoomV=v;$('zAll').setAttribute('aria-pressed',v==='all');$('zKr').setAttribute('aria-pressed',v==='kr');
+ if(LM)LM.fitBounds(bounds(v),{padding:[28,28],animate:!!anim,maxZoom:v==='kr'?11:8})}
+async function drawMap(S){lastS=S;
+ try{await needLeaflet()}catch(e){$('vmapc').innerHTML='<div class="msg">지도를 불러오지 못함 — 좌표의 Google 지도 링크 이용</div>';return}
+ if(!LM){$('vmapc').innerHTML='';LM=L.map('vmapc',{zoomControl:true,scrollWheelZoom:false,attributionControl:true});setTiles();
+  new MutationObserver(setTiles).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setTiles)}catch(e){}
+  try{new ResizeObserver(()=>LM.invalidateSize()).observe($('vmap'))}catch(e){}
+  $('zAll').onclick=()=>setZoom('all',true);$('zKr').onclick=()=>setZoom('kr',true);
+  LM.on('click',()=>hl(null))}
+ if(layer)LM.removeLayer(layer);layer=L.layerGroup().addTo(LM);mkrs={};
+ S.forEach(s=>{if(!isFinite(s.lat)||!isFinite(s.lon))return;const cur=[+s.lat,+s.lon];
+  if(s.cond!=='IN PORT'&&PORTXY[s.dep.p]&&s.arr&&PORTXY[s.arr.p]&&T(s.arr.t)>Date.now()){
+   const a=PORTXY[s.dep.p],b=PORTXY[s.arr.p];
+   /* 서해 → 남해 경로는 남서 해역(제주 북측) 경유로 근사 */
+   const via=cur[1]<126.6&&b[1]>127.3&&b[0]<35.5?[[34.15,126.6],[34.25,127.6]]:[];
+   L.polyline([a,cur],{color:'#5f9bd1',weight:2.5,opacity:.9}).addTo(layer);
+   L.polyline([cur,...via,b],{color:'#5f9bd1',weight:2,dashArray:'6 6',opacity:.85}).addTo(layer)}
+  const m=L.marker(cur,{icon:icon(s,s.n===selN),keyboard:true,title:s.n}).addTo(layer);
+  m.on('click',e=>{L.DomEvent.stopPropagation(e);hl(selN===s.n?null:s.n)});
+  m.bindTooltip(`<b>${esc(s.n)}</b> · ${s.cond==='IN PORT'?esc(s.arr.p)+' 정박':'항해 '+(s.spd!=null?esc(s.spd)+'kn':'')}<br>${esc(dmsTxt(+s.lat,+s.lon))}`,{direction:'top',offset:[0,-10]});
+  mkrs[s.n]={m,s}});
+ if(!drawMap.done){drawMap.done=1;setZoom(zoomV,false)}}
+function hl(n){selN=n;document.querySelectorAll('#vgrid .vc').forEach(c=>c.classList.toggle('on',c.dataset.n===n));
+ for(const k in mkrs)mkrs[k].m.setIcon(icon(mkrs[k].s,k===n));
+ if(n&&LM&&mkrs[n]){const s=mkrs[n].s;if(s.lon>128.3&&s.lat<35.4&&s.lat>34.6)setZoom('kr',true);else{zoomV='all';$('zAll').setAttribute('aria-pressed',true);$('zKr').setAttribute('aria-pressed',false);LM.flyTo([+s.lat,+s.lon],Math.max(LM.getZoom(),7),{duration:.6})}}}
+$('vgrid').addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('.vc');if(c)hl(selN===c.dataset.n?null:c.dataset.n)});
 let last=null,from='snap';
 function badge(j){if(from==='snap')return ['','SNAP','내장 스냅샷 표시 중 — 서버 데이터 연결 시 자동 전환'];
  const min=Math.round((Date.now()-Date.parse(j.checkedAt||j.updatedAt||0))/60e3);
@@ -656,32 +725,25 @@ function render(j){
   const eta=atSea&&(!!s.eta||tA>now),arrived=!eta&&now>=tA;
   const prog=eta?(isFinite(tA)&&tA>tD?Math.max(0,Math.min(99,Math.round((now-tD)/(tA-tD)*100))):0):(+s.prog||0);
   const st=atSea?`<span class="st sea">${s.cond==='UNDERWAY'||s.cond==='AT SEA'?'운항중':esc(s.cond)}</span>`:'<span class="st port">정박중</span>';
-  let sch;
-  if(eta){ /* 진행 중 항차: 출항 → 항해중 → 입항 예정 */
-   sch=`<div class="sch"><div class="done"><i></i><b>출항</b>${esc(md(s.dep.t))}</div><div class="now"><i></i><b>항해중</b>${prog}% · ${s.spd!=null?esc(s.spd)+'kn':'-'}</div><div><i></i><b>입항 예정</b>ETA ${esc(md(s.arr.t))}</div></div>`;
-  }else{
-   const nx=s.next?`<b>${esc(s.next.p)}</b>ETA ${esc(md(s.next.t))}`:(atSea?'<b>항해중</b>차기 기항지 미등록':'<b>미정</b>차기 항차 미등록');
-   sch=`<div class="sch"><div class="done"><i></i><b>출항</b>${esc(md(s.dep.t))}</div><div class="${arrived?'done':'now'}"><i></i><b>입항</b>${esc(md(s.arr.t))}</div><div class="${atSea||s.next?'now':''}"><i></i>${nx}</div></div>`;
-  }
-  const tip=[s.loa?`LOA ${s.loa}m × B ${s.b}m`:'',s.dwt?`DWT ${n0(s.dwt)}t`:'',s.mcr?`M/E MCR ${n0(s.mcr)}kW`:'',s.posAt?`위치 ${s.posAt} (${s.posSrc||''})`:'',
+  const tip=[`${s.n}${s.cs?' ('+s.cs+')':''}`,s.dwt?`DWT ${n0(s.dwt)}t`:'',s.loa?`LOA ${s.loa}m × B ${s.b}m`:'',s.mcr?`M/E MCR ${n0(s.mcr)}kW`:'',s.posAt?`위치 ${s.posAt}${s.posSrc?' ('+s.posSrc+')':''}`:'',
    s.prev?`직전 항차: ${s.prev.dep.p} ${s.prev.dep.t} → ${s.prev.arr.p} ${s.prev.arr.t}`:'',
    s.next?`AIS 목적지 ${s.next.code||s.next.p} · ETA ${s.next.t}`:'',s.upd?`최종 수신 ${s.upd}`:''].filter(Boolean).join(' · ');
   const k2=eta?['남은 시간',isFinite(tA)?dur(tA-now):'-']:['직전 항차 소요',dur(tA-tD)];
-  return `<article class="vc ${atSea?'sea':'port'}" data-tip="${esc(tip)}">
+  return `<article class="vc ${atSea?'sea':'port'}" data-n="${esc(s.n)}" data-tip="${esc(tip)}">
    <div class="vt"><div><b>${esc(s.n)}</b><span class="cs">${esc(ABBR[s.n]||'')}${s.cs?' · '+esc(s.cs):''}</span></div>${st}</div>
    <div class="rt"><div class="p">${esc(s.dep.p)}<span>${eta?'출항 ':''}${esc(md(s.dep.t))}</span></div><div class="ar">→</div><div class="p r">${esc(s.arr.p)}<span>${eta?'ETA ':''}${esc(md(s.arr.t))}</span></div></div>
    <div class="pb" role="progressbar" aria-valuenow="${prog}" aria-valuemin="0" aria-valuemax="100" aria-label="항차 진행률"><span style="width:${Math.min(100,prog)}%"></span></div>
-   ${sch}
    <dl class="kv"><dt>${atSea?'현재 속력':'정박 경과'}</dt><dd>${atSea?(s.spd!=null?s.spd+' kn':'-'):(arrived?dur(now-tA):'-')}</dd>
     <dt>${k2[0]}</dt><dd>${k2[1]}</dd>
-    <dt>현 위치</dt><dd>${s.pos?esc(s.pos):(atSea?'-':esc(s.arr.p)+' 항내')}</dd>
-    <dt>DWT</dt><dd>${s.dwt?n0(s.dwt)+' t':'-'}</dd></dl></article>`}).join('');
+   </dl>
+   ${isFinite(s.lat)&&isFinite(s.lon)?`<a class="gm" href="https://www.google.com/maps?q=${+s.lat},${+s.lon}" target="_blank" rel="noopener" data-tip="Google 지도에서 열기 · 위치 수신 ${esc(s.posAt||'-')}"><span>${esc(dmsTxt(+s.lat,+s.lon))}</span><b>Google 지도 ↗</b></a>`:`<div class="gm"><span>${esc(s.pos||s.arr.p+' 항내')}</span></div>`}</article>`}).join('');
+ drawMap(S);hl(selN);
  /* 접힘 요약: 약어 · 정박 위치·경과 / 항해 속력·목적지·ETA */
  $('vmini').innerHTML=S.map(s=>{const ab=esc(ABBR[s.n]||s.n);
   if(s.cond==='IN PORT'){const tA=T(s.arr.t);return `<span class="vm port" data-tip="${esc(s.n)} · ${esc(s.arr.p)} 입항 ${esc(s.arr.t)}"><b>${ab}</b> ${esc(s.arr.p)} 정박 ${Date.now()>=tA?dur(Date.now()-tA):'-'}</span>`}
   const to=(s.eta||T(s.arr.t)>Date.now())?s.arr:(s.next||null);
   return `<span class="vm sea" data-tip="${esc(s.n)} · ${esc(s.dep.p)} 출항 ${esc(s.dep.t)}"><b>${ab}</b> 항해 ${s.spd!=null?esc(s.spd)+'kn':''}${to?` → ${esc(to.p)} ETA ${esc(md(to.t))}`:''}</span>`}).join('');
- $('vnote').innerHTML=`선박: VesselLink ${esc(j.asOf||'')} KST 기준 · 시각은 KST 표기 · 카드에 커서를 올리면 제원 표시${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
+ $('vnote').innerHTML=`선박: VesselLink ${esc(j.asOf||'')} KST 기준 · 시각은 KST 표기 · 카드에 커서를 올리면 제원 표시 · 지도 © OpenStreetMap · CARTO${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
  window.dispatchEvent(new Event('resize'))}
 async function load(){
  for(const u of SRC){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
@@ -692,7 +754,7 @@ async function load(){
 const KEY='mgVesselCollapsed',box=$('vstrip'),tog=$('vtog');
 const setOpen=(open,save)=>{box.classList.toggle('closed',!open);tog.setAttribute('aria-expanded',open);
  if(save)try{localStorage.setItem(KEY,open?'0':'1')}catch(e){}
- setTimeout(()=>window.dispatchEvent(new Event('resize')),280)};
+ setTimeout(()=>{window.dispatchEvent(new Event('resize'));if(LM&&open){LM.invalidateSize();setZoom(zoomV,false)}},280)};
 let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
 setOpen(saved!=='1',false);
 tog.addEventListener('click',()=>setOpen(box.classList.contains('closed'),true));
