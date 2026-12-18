@@ -650,8 +650,10 @@ function render(j){
  $('vbadge').innerHTML=`<i class="${bc}" data-tip="${esc(bx)}">${bt}</i>`;
  $('vsum').innerHTML=`<span class="pill">전체 <b>${S.length}</b></span><span class="pill">운항중 <b>${sea}</b></span><span class="pill">정박중 <b>${S.length-sea}</b></span>`;
  $('vgrid').innerHTML=S.map(s=>{
-  const atSea=s.cond!=='IN PORT',eta=!!s.eta&&atSea,now=Date.now();
-  const tA=s.arr&&s.arr.t?T(s.arr.t):NaN,tD=T(s.dep.t),arrived=!eta&&now>=tA;
+  const atSea=s.cond!=='IN PORT',now=Date.now();
+  const tA=s.arr&&s.arr.t?T(s.arr.t):NaN,tD=T(s.dep.t);
+  /* 항해 중 + 도착 예정이 미래 → 진행 중 항차로 표시 (VesselLink 목록 또는 PASSAGE_PLAN 보정) */
+  const eta=atSea&&(!!s.eta||tA>now),arrived=!eta&&now>=tA;
   const prog=eta?(isFinite(tA)&&tA>tD?Math.max(0,Math.min(99,Math.round((now-tD)/(tA-tD)*100))):0):(+s.prog||0);
   const st=atSea?`<span class="st sea">${s.cond==='UNDERWAY'||s.cond==='AT SEA'?'운항중':esc(s.cond)}</span>`:'<span class="st port">정박중</span>';
   let sch;
@@ -677,7 +679,7 @@ function render(j){
  /* 접힘 요약: 약어 · 정박 위치·경과 / 항해 속력·목적지·ETA */
  $('vmini').innerHTML=S.map(s=>{const ab=esc(ABBR[s.n]||s.n);
   if(s.cond==='IN PORT'){const tA=T(s.arr.t);return `<span class="vm port" data-tip="${esc(s.n)} · ${esc(s.arr.p)} 입항 ${esc(s.arr.t)}"><b>${ab}</b> ${esc(s.arr.p)} 정박 ${Date.now()>=tA?dur(Date.now()-tA):'-'}</span>`}
-  const to=s.eta?s.arr:(s.next||null);
+  const to=(s.eta||T(s.arr.t)>Date.now())?s.arr:(s.next||null);
   return `<span class="vm sea" data-tip="${esc(s.n)} · ${esc(s.dep.p)} 출항 ${esc(s.dep.t)}"><b>${ab}</b> 항해 ${s.spd!=null?esc(s.spd)+'kn':''}${to?` → ${esc(to.p)} ETA ${esc(md(to.t))}`:''}</span>`}).join('');
  $('vnote').innerHTML=`선박: VesselLink ${esc(j.asOf||'')} KST 기준 · 시각은 KST 표기 · 카드에 커서를 올리면 제원 표시${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
  window.dispatchEvent(new Event('resize'))}
