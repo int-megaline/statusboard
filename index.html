@@ -269,7 +269,7 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="note"><span id="fxNote"></span><span id="oilNote"></span><button type="button" id="syncNote" class="sync" title="지금 다시 조회"></button></div>
 </section>
 <section class="vstrip" id="vstrip" aria-label="선박 현황">
-  <div class="vhd"><h2><button class="vtog" id="vtog" type="button" aria-expanded="true" aria-controls="vbody" title="선박 현황 접기/펼치기"><span class="chev" aria-hidden="true">▼</span>선박 현황</button><span id="vbadge"></span><sup><a href="#n12">12</a></sup><span class="vmini" id="vmini"></span></h2><div class="sum" id="vsum"></div></div>
+  <div class="vhd"><h2><button class="vtog" id="vtog" type="button" aria-expanded="true" aria-controls="vbody"><span class="chev" aria-hidden="true">▼</span>선박 현황</button><span id="vbadge"></span><sup><a href="#n12">12</a></sup><span class="vmini" id="vmini"></span></h2><div class="sum" id="vsum"></div></div>
   <div class="vbody" id="vbody"><div>
   <div class="vlay">
    <div class="vgrid" id="vgrid"></div>
@@ -285,7 +285,7 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v1.0.1 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v1.0.2 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="mon" id="sessions"></div>
@@ -663,6 +663,8 @@ const VES0={"schema":1,"src":"https://vessellink.com/#/","tz":"KST","asOf":"2026
  "errors":[],"checkedAt":"2026-12-18T02:29:00.000Z","updatedAt":"2026-12-18T02:29:00.000Z"};
 const T=s=>new Date(String(s).replace(' ','T')+':00+09:00');
 const md=s=>s?String(s).slice(5,10).replace('-','.')+' '+String(s).slice(11,16):'-';
+/* 최종 수신: 목록 갱신(upd)·위치 수신(posAt) 중 최신 시각 (KST) */
+const rcv=s=>{const t=[s.upd,s.posAt].filter(Boolean).sort().pop();return t?t.slice(0,16).replace(/-/g,'.'):'-'};
 const dur=ms=>{if(!isFinite(ms))return '-';const h=Math.max(0,Math.round(ms/36e5)),d=Math.floor(h/24),r=h%24;return d?`${d}일 ${r}시간`:`${r}시간`};
 const n0=v=>Number(v).toLocaleString('ko-KR');
 const ABBR={'MEGA TRUST':'METR','MEGA PASSION':'MEPA','PALOS':'PLOS','TAIHAN CONNECTOR':'CNTR'};
@@ -705,9 +707,8 @@ async function drawMap(S){lastS=S;
    const past=a[1]>127.3&&cur[1]<126.6?[[34.25,127.6],[34.15,126.6],[34.12,125.75]]:[];
    L.polyline([a,...past,cur],{color:'#5f9bd1',weight:2.5,opacity:.9}).addTo(layer);
    L.polyline([cur,...via,b],{color:'#5f9bd1',weight:2,dashArray:'6 6',opacity:.85}).addTo(layer)}
-  const m=L.marker(cur,{icon:icon(s,s.n===selN),keyboard:true,title:s.n}).addTo(layer);
+  const m=L.marker(cur,{icon:icon(s,s.n===selN),keyboard:true}).addTo(layer);
   m.on('click',e=>{L.DomEvent.stopPropagation(e);hl(selN===s.n?null:s.n)});
-  m.bindTooltip(`<b>${esc(s.n)}</b> · ${s.cond==='IN PORT'?esc(s.arr.p)+' 정박':'항해 '+(s.spd!=null?esc(s.spd)+'kn':'')}<br>${esc(dmsTxt(+s.lat,+s.lon))}`,{direction:'top',offset:[0,-10]});
   mkrs[s.n]={m,s}});
  if(!drawMap.done){drawMap.done=1;setZoom(zoomV,false)}}
 function hl(n){selN=n;document.querySelectorAll('#vgrid .vc').forEach(c=>c.classList.toggle('on',c.dataset.n===n));
@@ -720,7 +721,7 @@ function badge(j){if(from==='snap')return ['','SNAP','내장 스냅샷 표시 �
  return min<=75?['live','LIVE',`VesselLink 자동 수집 정상 · 확인 ${min}분 전`]:['warn','지연',`마지막 수집 확인 ${min}분 전 — 자동 수집 점검 필요`]}
 function render(j){
  const S=j.ships||[],sea=S.filter(s=>s.cond!=='IN PORT').length,[bc,bt,bx]=badge(j);
- $('vbadge').innerHTML=`<i class="${bc}" data-tip="${esc(bx)}">${bt}</i>`;
+ $('vbadge').innerHTML=`<i class="${bc}" aria-label="${esc(bx)}">${bt}</i>`;
  $('vsum').innerHTML=`<span class="pill">전체 <b>${S.length}</b></span><span class="pill">운항중 <b>${sea}</b></span><span class="pill">정박중 <b>${S.length-sea}</b></span>`;
  $('vgrid').innerHTML=S.map(s=>{
   const atSea=s.cond!=='IN PORT',now=Date.now();
@@ -729,26 +730,23 @@ function render(j){
   const eta=atSea&&(!!s.eta||tA>now),arrived=!eta&&now>=tA;
   const prog=eta?(isFinite(tA)&&tA>tD?Math.max(0,Math.min(99,Math.round((now-tD)/(tA-tD)*100))):0):(+s.prog||0);
   const st=atSea?`<span class="st sea">${s.cond==='UNDERWAY'||s.cond==='AT SEA'?'운항중':esc(s.cond)}</span>`:'<span class="st port">정박중</span>';
-  const tip=[`${s.n}${s.cs?' ('+s.cs+')':''}`,s.dwt?`DWT ${n0(s.dwt)}t`:'',s.loa?`LOA ${s.loa}m × B ${s.b}m`:'',s.mcr?`M/E MCR ${n0(s.mcr)}kW`:'',s.posAt?`위치 ${s.posAt}${s.posSrc?' ('+s.posSrc+')':''}`:'',
-   s.prev?`직전 항차: ${s.prev.dep.p} ${s.prev.dep.t} → ${s.prev.arr.p} ${s.prev.arr.t}`:'',
-   s.legSrc==='OBSERVED'?'VesselLink 출항 기록 미등록 — 출항은 AIS 위치 변화로 추정, ETA는 AIS 신고값':'',
-   s.next?`AIS 목적지 ${s.next.code||s.next.p} · ETA ${s.next.t}`:'',s.upd?`최종 수신 ${s.upd}`:''].filter(Boolean).join(' · ');
   const k2=eta?['남은 시간',isFinite(tA)?dur(tA-now):'-']:['직전 항차 소요',dur(tA-tD)];
-  return `<article class="vc ${atSea?'sea':'port'}" data-n="${esc(s.n)}" data-tip="${esc(tip)}">
+  return `<article class="vc ${atSea?'sea':'port'}" data-n="${esc(s.n)}">
    <div class="vt"><div><b>${esc(s.n)}</b><span class="cs">${esc(ABBR[s.n]||'')}${s.cs?' · '+esc(s.cs):''}</span></div>${st}</div>
    <div class="rt"><div class="p">${esc(s.dep.p)}<span>${eta?(s.legSrc==='OBSERVED'?'출항(추정) ':'출항 '):''}${esc(md(s.dep.t))}</span></div><div class="ar">→</div><div class="p r">${esc(s.arr.p)}<span>${eta?'ETA ':''}${esc(md(s.arr.t))}</span></div></div>
    <div class="pb" role="progressbar" aria-valuenow="${prog}" aria-valuemin="0" aria-valuemax="100" aria-label="항차 진행률"><span style="width:${Math.min(100,prog)}%"></span></div>
    <dl class="kv"><dt>${atSea?'현재 속력':'정박 경과'}</dt><dd>${atSea?(s.spd!=null?s.spd+' kn':'-'):(arrived?dur(now-tA):'-')}</dd>
     <dt>${k2[0]}</dt><dd>${k2[1]}</dd>
+    <dt>최종 수신</dt><dd>${esc(rcv(s))}</dd>
    </dl>
-   ${isFinite(s.lat)&&isFinite(s.lon)?`<a class="gm" href="https://www.google.com/maps?q=${+s.lat},${+s.lon}" target="_blank" rel="noopener" data-tip="Google 지도에서 열기 · 위치 수신 ${esc(s.posAt||'-')}"><span>${esc(dmsTxt(+s.lat,+s.lon))}</span><b>Google 지도 ↗</b></a>`:`<div class="gm"><span>${esc(s.pos||s.arr.p+' 항내')}</span></div>`}</article>`}).join('');
+   ${isFinite(s.lat)&&isFinite(s.lon)?`<a class="gm" href="https://www.google.com/maps?q=${+s.lat},${+s.lon}" target="_blank" rel="noopener"><span>${esc(dmsTxt(+s.lat,+s.lon))}</span><b>Google 지도 ↗</b></a>`:`<div class="gm"><span>${esc(s.pos||s.arr.p+' 항내')}</span></div>`}</article>`}).join('');
  drawMap(S);hl(selN);
  /* 접힘 요약: 약어 · 정박 위치·경과 / 항해 속력·목적지·ETA */
  $('vmini').innerHTML=S.map(s=>{const ab=esc(ABBR[s.n]||s.n);
-  if(s.cond==='IN PORT'){const tA=T(s.arr.t);return `<span class="vm port" data-tip="${esc(s.n)} · ${esc(s.arr.p)} 입항 ${esc(s.arr.t)}"><b>${ab}</b> ${esc(s.arr.p)} 정박 ${Date.now()>=tA?dur(Date.now()-tA):'-'}</span>`}
+  if(s.cond==='IN PORT'){const tA=T(s.arr.t);return `<span class="vm port"><b>${ab}</b> ${esc(s.arr.p)} 정박 ${Date.now()>=tA?dur(Date.now()-tA):'-'}</span>`}
   const to=(s.eta||T(s.arr.t)>Date.now())?s.arr:(s.next||null);
-  return `<span class="vm sea" data-tip="${esc(s.n)} · ${esc(s.dep.p)} 출항 ${esc(s.dep.t)}"><b>${ab}</b> 항해 ${s.spd!=null?esc(s.spd)+'kn':''}${to?` → ${esc(to.p)} ETA ${esc(md(to.t))}`:''}</span>`}).join('');
- $('vnote').innerHTML=`선박: VesselLink ${esc(j.asOf||'')} KST 기준 · 시각은 KST 표기 · 카드에 커서를 올리면 제원 표시 · 지도 © OpenStreetMap${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
+  return `<span class="vm sea"><b>${ab}</b> 항해 ${s.spd!=null?esc(s.spd)+'kn':''}${to?` → ${esc(to.p)} ETA ${esc(md(to.t))}`:''}</span>`}).join('');
+ $('vnote').innerHTML=`선박: VesselLink ${esc(j.asOf||'')} KST 기준 · 시각은 KST 표기${S.some(s=>s.legSrc==='OBSERVED')?' · 출항(추정)은 AIS 위치 변화 기준, ETA는 AIS 신고값':''} · 지도 © OpenStreetMap${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
  window.dispatchEvent(new Event('resize'))}
 async function load(){
  for(const u of SRC){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
