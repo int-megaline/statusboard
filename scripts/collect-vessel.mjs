@@ -114,7 +114,7 @@ async function readRows(page) {
 }
 
 /* LAST_SHIP_POSITION 응답 → 최신 위치·속력 + AIS 목적지/ETA(차기 일정) */
-const LOCODE = { KRKHN: 'Gohyeon/Geoje', CNRCG: 'Rongcheng', KROKP: 'Okpo/Geoje', KRPUS: 'Busan', KRMAS: 'Masan', CNYNT: 'Yantai' };
+const LOCODE = { KRKHN: 'Gohyeon/Geoje', CNRCG: 'Rongcheng', KROKP: 'Okpo/Geoje', KRPUS: 'Busan', KRMAS: 'Masan', CNYNT: 'Yantai', 'YANTAI,CHINA': 'Yantai' };
 const kst = iso => { const d = new Date(Date.parse(iso) + 9 * 3600e3); return isNaN(d) ? null : d.toISOString().slice(0, 16).replace('T', ' '); };
 const dms = (v, p, n) => { const a = Math.abs(v), d = Math.floor(a); return `${d}°${((a - d) * 60).toFixed(3)}′${v >= 0 ? p : n}`; };
 export function fromPos(raw, name) {
@@ -156,6 +156,34 @@ export function applyLeg(s, raw) {
   const d0 = Date.parse(leg.dep.t.replace(' ', 'T') + ':00+09:00'), d1 = leg.arr.t ? Date.parse(leg.arr.t.replace(' ', 'T') + ':00+09:00') : NaN;
   const prog = isFinite(d1) && d1 > d0 ? Math.max(0, Math.min(99, Math.round((Date.now() - d0) / (d1 - d0) * 100))) : 0;
   return { ...s, prev: { dep: s.dep, arr: s.arr }, dep: leg.dep, arr: leg.arr, eta: true, prog, legSrc: leg.src };
+}
+
+/* 출항 감지 보정 — VesselLink에 현재 항차의 출항 기록·PASSAGE_PLAN이 모두 없을 때 사용.
+   직전 수집(prev)과 비교해 정박→항해 전환 시점을 출항(추정)으로, AIS 목적지·ETA를 입항 예정으로 표시.
+   VesselLink 목록에 새 항차가 등록되면 목록 값을 우선함 */
+const PORTS = { 'Rongcheng': [37.27, 122.56], 'Yantai': [37.6, 121.4], 'Gohyeon/Geoje': [34.92, 128.59], 'Okpo/Geoje': [34.88, 128.71], 'Busan': [35.1, 129.04], 'Gamcheon/Busan': [35.07, 129.0], 'Masan': [35.19, 128.57] };
+const ms = t => t ? Date.parse(t.replace(' ', 'T') + ':00+09:00') : NaN;
+const nmTo = (s, port) => { const c = PORTS[port]; return c && isFinite(s.lat) && isFinite(s.lon) ? Math.hypot((s.lat - c[0]) * 60, (s.lon - c[1]) * 60 * Math.cos(c[0] * Math.PI / 180)) : NaN; };
+export function observeLeg(s0, prev) {
+  // portAt: 마지막으로 정박이 확인된 시각 — 항해 전환 후에도 유지해 출항(추정) 시각으로 사용
+  const portAt = s0.cond === 'IN PORT' ? s0.posAt || s0.upd : (prev && (prev.portAt || (prev.cond === 'IN PORT' ? prev.posAt || prev.upd : null))) || null;
+  const s = { ...s0, portAt };
+  if (s.eta || !s.arr || !(ms(s.arr.t) < Date.now())) return s;             // 현재 항차 정보가 이미 있음
+  const old = prev && prev.legSrc === 'OBSERVED' && !(ms(s.dep.t) > (ms(prev.dep.t) || ms(s.arr.t)) - 12 * 3600e3) ? prev : null;
+  const keep = x => ({ ...s, dep: old.dep, arr: old.arr, prev: old.prev, legSrc: 'OBSERVED', ...x });
+  if (s.cond === 'IN PORT') {
+    if (!old) return s;
+    if (!old.eta) return keep({ prog: 100 });                               // 이미 입항 처리됨
+    if (nmTo(s, old.arr.p) < 15) return keep({ arr: { p: old.arr.p, t: s.posAt || s.upd }, prog: 100 });
+    if (nmTo(s, old.dep.p) < 5) return s;                                   // 출항지로 복귀(시운전·묘박 이동 등)
+    return keep({ eta: true });
+  }
+  const to = s.next && s.next.t ? { p: s.next.p, t: s.next.t } : null;
+  if (old && old.eta) return keep({ eta: true, arr: to || old.arr });
+  const from = old ? old.arr.p : s.arr.p;
+  if (!to || to.p === from || !(s.spd >= 3 && s.spd <= 30)) return old ? keep({ prog: 100 }) : s;  // 비정상 속력·목적지 미갱신 제외
+  return { ...s, prev: old ? { dep: old.dep, arr: old.arr } : { dep: s.dep, arr: s.arr },
+    dep: { p: from, t: portAt }, arr: to, eta: true, prog: 0, legSrc: 'OBSERVED' };
 }
 
 async function main() {
@@ -201,7 +229,9 @@ async function main() {
     }
   } finally { await browser.close(); }
 
-  const list = ships.map(s => applyLeg({ ...s, ...(PART[s.n] || {}), ...fromPos(posRaw, s.n) }, legRaw[(PART[s.n] || {}).cs]));
+  const list = ships.map(s => applyLeg({ ...s, ...(PART[s.n] || {}), ...fromPos(posRaw, s.n) }, legRaw[(PART[s.n] || {}).cs]))
+    .map(s => observeLeg(s, (prev.ships || []).find(p => p.n === s.n)))
+    .map(s => { const a = ms(s.dep.t), b = ms(s.arr.t); return s.legSrc === 'OBSERVED' && s.eta && b > a ? { ...s, prog: Math.max(0, Math.min(99, Math.round((Date.now() - a) / (b - a) * 100))) } : s; });
   const asOf = list.map(s => s.upd).filter(Boolean).sort().pop() || null;
   const out = { schema: 1, src: SITE, tz: 'KST', asOf, ships: list, errors, checkedAt: new Date().toISOString() };
   const sig = o => JSON.stringify((o.ships || []).map(s => [s.n, s.cond, s.dep?.t, s.arr?.t, s.arr?.p, s.spd, s.pos, s.upd, s.next?.p, s.next?.t, s.eta]));
