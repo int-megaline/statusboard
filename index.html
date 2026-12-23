@@ -285,7 +285,7 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v1.0.2 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v1.0.3 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="mon" id="sessions"></div>
@@ -663,8 +663,8 @@ const VES0={"schema":1,"src":"https://vessellink.com/#/","tz":"KST","asOf":"2026
  "errors":[],"checkedAt":"2026-12-18T02:29:00.000Z","updatedAt":"2026-12-18T02:29:00.000Z"};
 const T=s=>new Date(String(s).replace(' ','T')+':00+09:00');
 const md=s=>s?String(s).slice(5,10).replace('-','.')+' '+String(s).slice(11,16):'-';
-/* 최종 수신: 목록 갱신(upd)·위치 수신(posAt) 중 최신 시각 (KST) */
-const rcv=s=>{const t=[s.upd,s.posAt].filter(Boolean).sort().pop();return t?t.slice(0,16).replace(/-/g,'.'):'-'};
+/* 최종 수신: AIS 위치 수신 시각 (KST) — 3시간 넘게 갱신이 없으면 경과 시간 병기 */
+const rcv=s=>{const t=s.posAt||s.upd;if(!t)return '-';const h=Math.floor((Date.now()-T(t))/36e5);return t.slice(0,16).replace(/-/g,'.')+(h>=3?` (${h>=48?Math.floor(h/24)+'일':h+'시간'} 전)`:'')};
 const dur=ms=>{if(!isFinite(ms))return '-';const h=Math.max(0,Math.round(ms/36e5)),d=Math.floor(h/24),r=h%24;return d?`${d}일 ${r}시간`:`${r}시간`};
 const n0=v=>Number(v).toLocaleString('ko-KR');
 const ABBR={'MEGA TRUST':'METR','MEGA PASSION':'MEPA','PALOS':'PLOS','TAIHAN CONNECTOR':'CNTR'};
@@ -737,7 +737,7 @@ function render(j){
    <div class="pb" role="progressbar" aria-valuenow="${prog}" aria-valuemin="0" aria-valuemax="100" aria-label="항차 진행률"><span style="width:${Math.min(100,prog)}%"></span></div>
    <dl class="kv"><dt>${atSea?'현재 속력':'정박 경과'}</dt><dd>${atSea?(s.spd!=null?s.spd+' kn':'-'):(arrived?dur(now-tA):'-')}</dd>
     <dt>${k2[0]}</dt><dd>${k2[1]}</dd>
-    <dt>최종 수신</dt><dd>${esc(rcv(s))}</dd>
+    <dt>최종 수신${s.posSrc?` (${s.posSrc==='AIS'?'AIS':'위성'})`:''}</dt><dd>${esc(rcv(s))}</dd>
    </dl>
    ${isFinite(s.lat)&&isFinite(s.lon)?`<a class="gm" href="https://www.google.com/maps?q=${+s.lat},${+s.lon}" target="_blank" rel="noopener"><span>${esc(dmsTxt(+s.lat,+s.lon))}</span><b>Google 지도 ↗</b></a>`:`<div class="gm"><span>${esc(s.pos||s.arr.p+' 항내')}</span></div>`}</article>`}).join('');
  drawMap(S);hl(selN);
@@ -746,7 +746,7 @@ function render(j){
   if(s.cond==='IN PORT'){const tA=T(s.arr.t);return `<span class="vm port"><b>${ab}</b> ${esc(s.arr.p)} 정박 ${Date.now()>=tA?dur(Date.now()-tA):'-'}</span>`}
   const to=(s.eta||T(s.arr.t)>Date.now())?s.arr:(s.next||null);
   return `<span class="vm sea"><b>${ab}</b> 항해 ${s.spd!=null?esc(s.spd)+'kn':''}${to?` → ${esc(to.p)} ETA ${esc(md(to.t))}`:''}</span>`}).join('');
- $('vnote').innerHTML=`선박: VesselLink ${esc(j.asOf||'')} KST 기준 · 시각은 KST 표기${S.some(s=>s.legSrc==='OBSERVED')?' · 출항(추정)은 AIS 위치 변화 기준, ETA는 AIS 신고값':''} · 지도 © OpenStreetMap${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
+ $('vnote').innerHTML=`선박: VesselLink AIS 수신 ${esc(j.asOf||'')} KST 기준 · 정박/운항은 AIS 속력 2kn 기준 · 시각은 KST 표기${S.some(s=>s.legSrc==='OBSERVED')?' · 출항(추정)은 AIS 위치 변화 기준, ETA는 AIS 신고값':''} · 지도 © OpenStreetMap${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
  window.dispatchEvent(new Event('resize'))}
 async function load(){
  for(const u of SRC){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);

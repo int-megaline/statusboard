@@ -113,25 +113,42 @@ async function readRows(page) {
   return (await rows.allInnerTexts()).map(parseRow).filter(Boolean);
 }
 
-/* LAST_SHIP_POSITION 응답 → 최신 위치·속력 + AIS 목적지/ETA(차기 일정) */
+/* LAST_SHIP_POSITION 응답 → AIS 위치·속력 + AIS 목적지/ETA(차기 일정)
+   위성(MVSAT) 값이 더 최근이어도 AIS를 사용 — MVSAT은 선박에 따라 위치·속력 오차가 큼(예: 속력 103kn) */
 const LOCODE = { KRKHN: 'Gohyeon/Geoje', CNRCG: 'Rongcheng', KROKP: 'Okpo/Geoje', KRPUS: 'Busan', KRMAS: 'Masan', CNYNT: 'Yantai', 'YANTAI,CHINA': 'Yantai' };
 const kst = iso => { const d = new Date(Date.parse(iso) + 9 * 3600e3); return isNaN(d) ? null : d.toISOString().slice(0, 16).replace('T', ' '); };
 const dms = (v, p, n) => { const a = Math.abs(v), d = Math.floor(a); return `${d}°${((a - d) * 60).toFixed(3)}′${v >= 0 ? p : n}`; };
+const isAis = c => /^AIS/i.test(c.POSITION_TAG || '');
 export function fromPos(raw, name) {
   const arr = Array.isArray(raw) ? raw : (raw && Object.values(raw).find(Array.isArray)) || [];
   const cur = arr.flatMap(x => x && Array.isArray(x.CURRENT) ? x.CURRENT : []).filter(c => c && c.SHIP_NAME === name && isFinite(c.LAT) && isFinite(c.LON));
   if (!cur.length) return {};
-  const live = cur.filter(c => c.POSITION_TAG !== 'NOON_REPORT').sort((a, b) => Date.parse(b.TIME_STAMP_UTC) - Date.parse(a.TIME_STAMP_UTC))[0]
-    || cur.sort((a, b) => Date.parse(b.TIME_STAMP_UTC) - Date.parse(a.TIME_STAMP_UTC))[0];
+  const newest = l => l.sort((a, b) => Date.parse(b.TIME_STAMP_UTC) - Date.parse(a.TIME_STAMP_UTC))[0];
+  const live = newest(cur.filter(isAis)) || newest(cur.filter(c => c.POSITION_TAG !== 'NOON_REPORT')) || newest(cur);
   const o = { pos: `${dms(live.LAT, 'N', 'S')} ${dms(live.LON, 'E', 'W')}`, lat: +live.LAT.toFixed(5), lon: +live.LON.toFixed(5),
     posAt: kst(live.TIME_STAMP_UTC), posSrc: live.POSITION_TAG, hdg: live.SHIP_HEADING ?? null };
-  if (isFinite(live.SHIP_SPEED)) o.spd = live.SHIP_SPEED;
+  o.spd = typeof live.SHIP_SPEED === 'number' && live.SHIP_SPEED >= 0 && live.SHIP_SPEED <= 30 ? live.SHIP_SPEED : null; // 비정상 속력 제외
   const ais = cur.find(c => c.DESTINATION && c.ETA);
   if (ais && Date.parse(ais.ETA) > Date.now() - 6 * 3600e3) {
     const code = String(ais.DESTINATION).trim().toUpperCase();
     o.next = { p: LOCODE[code.replace(/\s+/g, '')] || code, code, t: kst(ais.ETA), src: 'AIS' };
   }
   return o;
+}
+
+/* 위치·상태를 AIS 기준으로 통일
+   - 이번 응답에 AIS 값이 없으면 직전 수집의 AIS 위치를 수신 시각과 함께 유지 (없을 때만 위성 값 사용)
+   - 목록의 IN PORT/UNDERWAY는 위성 속력에 좌우되므로 AIS 속력으로 재판정 (VesselLink와 같은 2.0kn 기준) */
+export function aisBase(s, pos, prev) {
+  const pAis = prev && prev.posSrc === 'AIS' ? prev : null;
+  let o = pos;
+  if (pos.posSrc !== 'AIS' && pAis) {
+    o = { ...(pos.next ? { next: pos.next } : {}) };
+    for (const k of ['pos', 'lat', 'lon', 'posAt', 'posSrc', 'hdg', 'spd']) o[k] = pAis[k];
+  }
+  const r = { ...s, ...o };
+  if (r.posSrc === 'AIS' && ['IN PORT', 'UNDERWAY'].includes(r.cond)) r.cond = r.spd != null ? (r.spd < 2 ? 'IN PORT' : 'UNDERWAY') : (pAis && pAis.cond) || r.cond;
+  return r;
 }
 
 /* 진행 중 항차 보정 — 선박 선택 목록은 '마지막 완료 항차'만 보여 주므로,
@@ -229,12 +246,12 @@ async function main() {
     }
   } finally { await browser.close(); }
 
-  const list = ships.map(s => applyLeg({ ...s, ...(PART[s.n] || {}), ...fromPos(posRaw, s.n) }, legRaw[(PART[s.n] || {}).cs]))
+  const list = ships.map(s => applyLeg(aisBase({ ...s, ...(PART[s.n] || {}) }, fromPos(posRaw, s.n), (prev.ships || []).find(p => p.n === s.n)), legRaw[(PART[s.n] || {}).cs]))
     .map(s => observeLeg(s, (prev.ships || []).find(p => p.n === s.n)))
     .map(s => { const a = ms(s.dep.t), b = ms(s.arr.t); return s.legSrc === 'OBSERVED' && s.eta && b > a ? { ...s, prog: Math.max(0, Math.min(99, Math.round((Date.now() - a) / (b - a) * 100))) } : s; });
-  const asOf = list.map(s => s.upd).filter(Boolean).sort().pop() || null;
+  const asOf = list.map(s => s.posAt || s.upd).filter(Boolean).sort().pop() || null;
   const out = { schema: 1, src: SITE, tz: 'KST', asOf, ships: list, errors, checkedAt: new Date().toISOString() };
-  const sig = o => JSON.stringify((o.ships || []).map(s => [s.n, s.cond, s.dep?.t, s.arr?.t, s.arr?.p, s.spd, s.pos, s.upd, s.next?.p, s.next?.t, s.eta]));
+  const sig = o => JSON.stringify((o.ships || []).map(s => [s.n, s.cond, s.dep?.t, s.arr?.t, s.arr?.p, s.spd, s.pos, s.posAt, s.posSrc, s.upd, s.next?.p, s.next?.t, s.eta]));
   const changed = sig(out) !== sig(prev);
   const HEARTBEAT = 25 * 60e3;
   const fresh = prev.checkedAt && Date.now() - Date.parse(prev.checkedAt) < HEARTBEAT;
