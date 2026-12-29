@@ -61,6 +61,8 @@ nav.menu a.mu{display:flex;align-items:center;gap:10px;padding:8px 10px}nav.menu
 @media(max-width:560px){.mstrip{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mt{padding:7px 10px}.mt .sk{width:52px}}
 /* 선박 현황 스트립 (VesselLink) */
 .vstrip{padding:0 max(2vw,14px) 10px;max-width:1720px;margin:0 auto}
+/* JetBrains Mono의 0(가운데 막대)이 작은 크기에서 8로 보여 선박 현황은 일반 숫자 글꼴 사용 */
+.vstrip{--font-mono:var(--font-sans);font-variant-numeric:tabular-nums}.vstrip .pill{font-size:11.5px}.vstrip .pill b{font-weight:700;margin-left:2px}
 .vhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 6px;flex-wrap:wrap}
 .vtog{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:2px 4px 2px 2px}
 .vtog:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
@@ -285,7 +287,7 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v1.0.3 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v1.0.4 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="mon" id="sessions"></div>
