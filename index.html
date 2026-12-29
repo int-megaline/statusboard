@@ -287,7 +287,7 @@ details.fn ol{padding-left:18px;margin:6px 0}details.fn a{color:var(--blue2);ove
   <div class="pane" id="left">
     <div>
       <h1>메가라인 전 프로젝트 현황</h1>
-      <div class="sub">v1.0.5 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
+      <div class="sub">v1.0.6 · <span id="hubSync">소스 사이트 자동 연동</span> · 카드를 누르면 상세 차트로 이동</div>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="mon" id="sessions"></div>
@@ -673,7 +673,7 @@ const ABBR={'MEGA TRUST':'METR','MEGA PASSION':'MEPA','PALOS':'PLOS','TAIHAN CON
 const dm=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a);return `${d}°${((a-d)*60).toFixed(2)}′${v>=0?p:n}`};
 const dmsTxt=(la,lo)=>`${dm(la,'N','S')} ${dm(lo,'E','W')}`;
 /* ===== 선박 위치 지도: Leaflet + CARTO 흑백 타일 (키 불필요) ===== */
-const PORTXY={'Rongcheng':[36.88,122.42],'Yantai':[37.55,121.40],'Gohyeon/Geoje':[34.88,128.62],'Okpo/Geoje':[34.89,128.69],'Busan':[35.10,129.04],'Gamcheon/Busan':[35.08,129.00],'Masan':[35.19,128.57]};
+const PORTXY={'Rongcheng':[36.88,122.42],'Yantai':[37.55,121.40],'Gohyeon/Geoje':[34.88,128.62],'Okpo/Geoje':[34.89,128.69],'Busan':[35.10,129.04],'Gamcheon/Busan':[35.08,129.00],'Masan':[35.19,128.57],'Gwangyang':[34.91,127.60]};
 let LM=null,tiles=null,layer=null,mkrs={},selN=null,zoomV='all',lastS=[],lfReq=null;
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 function needLeaflet(){if(window.L)return Promise.resolve();if(lfReq)return lfReq;
@@ -735,7 +735,7 @@ function render(j){
   const k2=eta?['남은 시간',isFinite(tA)?dur(tA-now):'-']:['직전 항차 소요',dur(tA-tD)];
   return `<article class="vc ${atSea?'sea':'port'}" data-n="${esc(s.n)}">
    <div class="vt"><div><b>${esc(s.n)}</b><span class="cs">${esc(ABBR[s.n]||'')}${s.cs?' · '+esc(s.cs):''}</span></div>${st}</div>
-   <div class="rt"><div class="p">${esc(s.dep.p)}<span>${eta?(s.legSrc==='OBSERVED'?'출항(추정) ':'출항 '):''}${esc(md(s.dep.t))}</span></div><div class="ar">→</div><div class="p r">${esc(s.arr.p)}<span>${eta?'ETA ':''}${esc(md(s.arr.t))}</span></div></div>
+   <div class="rt"><div class="p">${esc(s.dep.p)}<span>${eta?(s.legSrc==='OBSERVED'?'출항(추정) ':'출항 '):''}${esc(md(s.dep.t))}</span></div><div class="ar">→</div><div class="p r">${esc(s.arr.p)}<span>${eta?'ETA ':/^DROP ANCHOR/.test(s.arr.ev||'')?'투묘 ':''}${esc(md(s.arr.t))}</span></div></div>
    <div class="pb" role="progressbar" aria-valuenow="${prog}" aria-valuemin="0" aria-valuemax="100" aria-label="항차 진행률"><span style="width:${Math.min(100,prog)}%"></span></div>
    <dl class="kv"><dt>${atSea?'현재 속력':'정박 경과'}</dt><dd>${atSea?(s.spd!=null?s.spd+' kn':'-'):(arrived?dur(now-tA):'-')}</dd>
     <dt>${k2[0]}</dt><dd>${k2[1]}</dd>
@@ -748,7 +748,7 @@ function render(j){
   if(s.cond==='IN PORT'){const tA=T(s.arr.t);return `<span class="vm port"><b>${ab}</b> ${esc(s.arr.p)} 정박 ${Date.now()>=tA?dur(Date.now()-tA):'-'}</span>`}
   const to=(s.eta||T(s.arr.t)>Date.now())?s.arr:(s.next||null);
   return `<span class="vm sea"><b>${ab}</b> 항해 ${s.spd!=null?esc(s.spd)+'kn':''}${to?` → ${esc(to.p)} ETA ${esc(md(to.t))}`:''}</span>`}).join('');
- $('vnote').innerHTML=`선박: VesselLink AIS 수신 ${esc(j.asOf||'')} KST 기준 · 정박/운항은 AIS 속력 2kn 기준 · 시각은 KST 표기${S.some(s=>s.legSrc==='OBSERVED')?' · 출항(추정)은 AIS 위치 변화 기준, ETA는 AIS 신고값':''} · 지도 © OpenStreetMap${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
+ $('vnote').innerHTML=`선박: VesselLink 수신 ${esc(j.asOf||'')} KST 기준 · 위치·상태는 AIS(48시간 이상 미수신 시 위성), 입출항 시각은 Noon Report 기준 · 시각은 KST 표기${S.some(s=>s.legSrc==='OBSERVED')?' · 출항(추정)은 AIS 위치 변화 기준, ETA는 AIS 신고값':''} · 지도 © OpenStreetMap${j.errors&&j.errors.length?' · 일부 항목 수집 경고':''}`;
  window.dispatchEvent(new Event('resize'))}
 async function load(){
  for(const u of SRC){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);

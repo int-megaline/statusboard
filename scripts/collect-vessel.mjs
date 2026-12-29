@@ -114,40 +114,46 @@ async function readRows(page) {
 }
 
 /* LAST_SHIP_POSITION 응답 → AIS 위치·속력 + AIS 목적지/ETA(차기 일정)
-   위성(MVSAT) 값이 더 최근이어도 AIS를 사용 — MVSAT은 선박에 따라 위치·속력 오차가 큼(예: 속력 103kn) */
-const LOCODE = { KRKHN: 'Gohyeon/Geoje', CNRCG: 'Rongcheng', KROKP: 'Okpo/Geoje', KRPUS: 'Busan', KRMAS: 'Masan', CNYNT: 'Yantai', 'YANTAI,CHINA': 'Yantai' };
+   위성(MVSAT) 값이 더 최근이어도 AIS를 사용(48시간 이상 AIS 미수신 시에만 위성) — MVSAT은 선박에 따라 위치·속력 오차가 큼(예: 속력 103kn) */
+const LOCODE = { KRKHN: 'Gohyeon/Geoje', CNRCG: 'Rongcheng', KROKP: 'Okpo/Geoje', KRPUS: 'Busan', KRKCN: 'Gamcheon/Busan', KRMAS: 'Masan', CNYNT: 'Yantai', KRKAN: 'Gwangyang',
+  GOHYEON: 'Gohyeon/Geoje', RONGCHENG: 'Rongcheng', OKPO: 'Okpo/Geoje', BUSAN: 'Busan', GAMCHEON: 'Gamcheon/Busan', MASAN: 'Masan', YANTAI: 'Yantai', GWANGYANG: 'Gwangyang', KWANGYANG: 'Gwangyang' };
+/* AIS 목적지는 선박마다 표기가 다름(OKPO,KOREA · KR OKP · BUSAN 등) → 목록과 같은 항만명으로 통일 */
+export const portName = raw => { const c = String(raw || '').trim().toUpperCase(); return LOCODE[c.replace(/[^A-Z]/g, '')] || LOCODE[c.split(/[,/]/)[0].replace(/[^A-Z]/g, '')] || String(raw || '').trim(); };
 const kst = iso => { const d = new Date(Date.parse(iso) + 9 * 3600e3); return isNaN(d) ? null : d.toISOString().slice(0, 16).replace('T', ' '); };
 const dms = (v, p, n) => { const a = Math.abs(v), d = Math.floor(a); return `${d}°${((a - d) * 60).toFixed(3)}′${v >= 0 ? p : n}`; };
 const isAis = c => /^AIS/i.test(c.POSITION_TAG || '');
+const AIS_MAX = 48 * 3600e3; // AIS가 이 시간 넘게 없으면 위성(MVSAT) 위치로 대체
 export function fromPos(raw, name) {
   const arr = Array.isArray(raw) ? raw : (raw && Object.values(raw).find(Array.isArray)) || [];
-  const cur = arr.flatMap(x => x && Array.isArray(x.CURRENT) ? x.CURRENT : []).filter(c => c && c.SHIP_NAME === name && isFinite(c.LAT) && isFinite(c.LON));
+  const cur = arr.flatMap(x => x && Array.isArray(x.CURRENT) ? x.CURRENT : []).filter(c => c && c.SHIP_NAME === name && typeof c.LAT === 'number' && typeof c.LON === 'number');
   if (!cur.length) return {};
-  const newest = l => l.sort((a, b) => Date.parse(b.TIME_STAMP_UTC) - Date.parse(a.TIME_STAMP_UTC))[0];
-  const live = newest(cur.filter(isAis)) || newest(cur.filter(c => c.POSITION_TAG !== 'NOON_REPORT')) || newest(cur);
+  const at = c => c ? Date.parse(c.TIME_STAMP_UTC) : NaN;
+  const newest = l => l.sort((a, b) => at(b) - at(a))[0];
+  const ais0 = newest(cur.filter(isAis)), sat = newest(cur.filter(c => !isAis(c) && c.POSITION_TAG !== 'NOON_REPORT'));
+  const live = ais0 && !(Date.now() - at(ais0) > AIS_MAX && at(sat) > at(ais0)) ? ais0 : sat || ais0 || newest(cur);
   const o = { pos: `${dms(live.LAT, 'N', 'S')} ${dms(live.LON, 'E', 'W')}`, lat: +live.LAT.toFixed(5), lon: +live.LON.toFixed(5),
     posAt: kst(live.TIME_STAMP_UTC), posSrc: live.POSITION_TAG, hdg: live.SHIP_HEADING ?? null };
   o.spd = typeof live.SHIP_SPEED === 'number' && live.SHIP_SPEED >= 0 && live.SHIP_SPEED <= 30 ? live.SHIP_SPEED : null; // 비정상 속력 제외
   const ais = cur.find(c => c.DESTINATION && c.ETA);
   if (ais && Date.parse(ais.ETA) > Date.now() - 6 * 3600e3) {
     const code = String(ais.DESTINATION).trim().toUpperCase();
-    o.next = { p: LOCODE[code.replace(/\s+/g, '')] || code, code, t: kst(ais.ETA), src: 'AIS' };
+    o.next = { p: portName(code), code, t: kst(ais.ETA), src: 'AIS' };
   }
   return o;
 }
 
 /* 위치·상태를 AIS 기준으로 통일
-   - 이번 응답에 AIS 값이 없으면 직전 수집의 AIS 위치를 수신 시각과 함께 유지 (없을 때만 위성 값 사용)
+   - 이번 응답에 AIS 값이 없으면 직전 수집의 AIS 위치를 48시간까지 유지, 이후 위성 값 사용
    - 목록의 IN PORT/UNDERWAY는 위성 속력에 좌우되므로 AIS 속력으로 재판정 (VesselLink와 같은 2.0kn 기준) */
 export function aisBase(s, pos, prev) {
   const pAis = prev && prev.posSrc === 'AIS' ? prev : null;
   let o = pos;
-  if (pos.posSrc !== 'AIS' && pAis) {
+  if (pos.posSrc !== 'AIS' && pAis && Date.now() - ms(pAis.posAt) <= AIS_MAX) {
     o = { ...(pos.next ? { next: pos.next } : {}) };
     for (const k of ['pos', 'lat', 'lon', 'posAt', 'posSrc', 'hdg', 'spd']) o[k] = pAis[k];
   }
   const r = { ...s, ...o };
-  if (r.posSrc === 'AIS' && ['IN PORT', 'UNDERWAY'].includes(r.cond)) r.cond = r.spd != null ? (r.spd < 2 ? 'IN PORT' : 'UNDERWAY') : (pAis && pAis.cond) || r.cond;
+  if (r.posSrc && ['IN PORT', 'UNDERWAY'].includes(r.cond)) r.cond = r.spd != null ? (r.spd < 2 ? 'IN PORT' : 'UNDERWAY') : (prev && prev.cond) || r.cond;
   return r;
 }
 
@@ -155,7 +161,7 @@ export function aisBase(s, pos, prev) {
    항해 중인 선박은 NOTICES의 PASSAGE_PLAN(출항지·출항시각·목적지·ETA)과 LAST/DEPATURE로 현재 항차를 채움 */
 export function applyLeg(s, raw) {
   if (!raw || s.cond === 'IN PORT') return s;
-  const lastArr = Date.parse(s.arr.t.replace(' ', 'T') + ':00+09:00');
+  const lastArr = s.legSrc === 'NOON' && s.eta ? ms(s.dep.t) - 12 * 3600e3 : ms(s.arr.t);
   const pp = (Array.isArray(raw.notices) ? raw.notices : [])
     .filter(e => e && e.EVENT_TYPE === 'PASSAGE_PLAN' && e.DEPARTURE_PORT_NAME && e.DEPARTURE_TIEM_UTC)
     .sort((a, b) => Date.parse(b.EVENT_TIME_UTC) - Date.parse(a.EVENT_TIME_UTC))[0];
@@ -168,6 +174,9 @@ export function applyLeg(s, raw) {
     if (Date.parse(iso) > lastArr - 3600e3) leg = { dep: { p: raw.dep.beginPortName, t: kst(iso) }, arr: null, src: 'DEPARTURE' };
   }
   if (!leg) return s;
+  if (s.legSrc === 'NOON' && s.eta) {                                        // 출항은 Noon 확정값, 목적지·ETA만 PASSAGE_PLAN으로 보완
+    return leg.arr && Math.abs(ms(leg.dep.t) - ms(s.dep.t)) < 12 * 3600e3 ? { ...s, arr: { p: portName(leg.arr.p), t: leg.arr.t } } : s;
+  }
   if (!leg.arr && s.next) leg.arr = { p: s.next.p, t: s.next.t };           // 목적지 미입력 시 AIS 목적지·ETA
   if (!leg.arr) leg.arr = { p: '미정', t: null };
   const d0 = Date.parse(leg.dep.t.replace(' ', 'T') + ':00+09:00'), d1 = leg.arr.t ? Date.parse(leg.arr.t.replace(' ', 'T') + ':00+09:00') : NaN;
@@ -175,18 +184,52 @@ export function applyLeg(s, raw) {
   return { ...s, prev: { dep: s.dep, arr: s.arr }, dep: leg.dep, arr: leg.arr, eta: true, prog, legSrc: leg.src };
 }
 
+/* Noon 카드(THIS_LEG_ROUTE/NOON_REPORT) → 이번 항차의 주요 이벤트 시각
+   출항 = 항차 시작(DEPARTURE SBY), 입항 = ARRIVAL, 없으면 이후 항해 기록이 없는 DROP ANCHOR(투묘) */
+export function parseNoon(j) {
+  const g = j && j.thisLegSummary;
+  if (!g || !g.beginPortName || !g.beginDateTimeUtc) return null;
+  const k = t => kst(String(t).replace(' ', 'T') + 'Z');
+  const ev = (j.thisLegDaily || []).filter(d => d && d.eventKey && d.dateUtc).map(d => ({ e: d.eventKey.trim().toUpperCase(), t: k(d.dateUtc) })).filter(d => d.t).sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
+  const last = f => ev.filter(f).pop();
+  const sea = last(d => /AT SEA|^RUP/.test(d.e));
+  const arr = last(d => /^ARRIVAL(?! *S\/?BY)/.test(d.e)) || ev.find(d => /^DROP ANCHOR/.test(d.e) && !(sea && sea.t > d.t)) || null;
+  const stop = last(d => /IN PORT|STOP ENG|^ARRIVAL(?! *S\/?BY)|^DROP ANCHOR/.test(d.e));
+  return { voy: g.voyNo != null ? `${g.voyNo}${g.legNo != null ? '-' + g.legNo : ''}` : null, dep: { p: portName(g.beginPortName), t: k(g.beginDateTimeUtc) },
+    arr: arr ? { t: arr.t, ev: arr.e } : null, stopAt: stop ? stop.t : null };
+}
+/* 입출항 시각을 Noon 카드 기준으로 확정 */
+export function applyNoon(s, noon) {
+  if (!noon) return s;
+  const r = { ...s, noon };
+  if (Math.abs(ms(noon.dep.t) - ms(s.dep.t)) < 12 * 3600e3) {                // 목록과 같은 항차
+    r.dep = { p: s.dep.p, t: noon.dep.t };
+    if (noon.arr) Object.assign(r, { arr: { p: s.arr.p, ...noon.arr }, prog: 100, legSrc: 'NOON' });
+    return r;
+  }
+  if (!(ms(noon.dep.t) > ms(s.dep.t))) return r;                             // Noon이 더 오래된 항차 → 목록 유지
+  const pp = s.next && s.next.p !== noon.dep.p ? { p: s.next.p, t: s.next.t } : null; // 목록 미반영 새 항차
+  Object.assign(r, { prev: { dep: s.dep, arr: s.arr }, dep: noon.dep, legSrc: 'NOON' });
+  if (noon.arr) { const near = nearPort(s); return Object.assign(r, { arr: { p: near || (pp && pp.p) || '미정', ...noon.arr }, prog: 100 }); }
+  const d0 = ms(noon.dep.t), d1 = pp ? ms(pp.t) : NaN;
+  return Object.assign(r, { arr: pp || { p: '미정', t: null }, eta: true, prog: d1 > d0 ? Math.max(0, Math.min(99, Math.round((Date.now() - d0) / (d1 - d0) * 100))) : 0 });
+}
+
 /* 출항 감지 보정 — VesselLink에 현재 항차의 출항 기록·PASSAGE_PLAN이 모두 없을 때 사용.
    직전 수집(prev)과 비교해 정박→항해 전환 시점을 출항(추정)으로, AIS 목적지·ETA를 입항 예정으로 표시.
    VesselLink 목록에 새 항차가 등록되면 목록 값을 우선함 */
-const PORTS = { 'Rongcheng': [37.27, 122.56], 'Yantai': [37.6, 121.4], 'Gohyeon/Geoje': [34.92, 128.59], 'Okpo/Geoje': [34.88, 128.71], 'Busan': [35.1, 129.04], 'Gamcheon/Busan': [35.07, 129.0], 'Masan': [35.19, 128.57] };
+const PORTS = { 'Rongcheng': [37.27, 122.56], 'Yantai': [37.6, 121.4], 'Gohyeon/Geoje': [34.92, 128.59], 'Okpo/Geoje': [34.88, 128.71], 'Busan': [35.1, 129.04], 'Gamcheon/Busan': [35.07, 129.0], 'Masan': [35.19, 128.57], 'Gwangyang': [34.91, 127.6] };
 const ms = t => t ? Date.parse(t.replace(' ', 'T') + ':00+09:00') : NaN;
 const nmTo = (s, port) => { const c = PORTS[port]; return c && isFinite(s.lat) && isFinite(s.lon) ? Math.hypot((s.lat - c[0]) * 60, (s.lon - c[1]) * 60 * Math.cos(c[0] * Math.PI / 180)) : NaN; };
+const nearPort = s => Object.keys(PORTS).map(p => [nmTo(s, p), p]).filter(x => x[0] < 8).sort((a, b) => a[0] - b[0]).map(x => x[1])[0] || null;
 export function observeLeg(s0, prev) {
   // portAt: 마지막으로 정박이 확인된 시각 — 항해 전환 후에도 유지해 출항(추정) 시각으로 사용
   const portAt = s0.cond === 'IN PORT' ? s0.posAt || s0.upd : (prev && (prev.portAt || (prev.cond === 'IN PORT' ? prev.posAt || prev.upd : null))) || null;
   const s = { ...s0, portAt };
   if (s.eta || !s.arr || !(ms(s.arr.t) < Date.now())) return s;             // 현재 항차 정보가 이미 있음
-  const old = prev && prev.legSrc === 'OBSERVED' && !(ms(s.dep.t) > (ms(prev.dep.t) || ms(s.arr.t)) - 12 * 3600e3) ? prev : null;
+  const old = prev && prev.legSrc === 'OBSERVED' && !(ms(s.dep.t) > (ms(prev.dep.t) || ms(s.arr.t)) - 12 * 3600e3)
+    && portName(prev.arr.p) !== prev.dep.p                                   // 같은 항구 → 같은 항구: 항내 이동을 항차로 잘못 잡은 기록
+    && !(s.noon && ms(s.noon.stopAt) > ms(prev.dep.t)) ? prev : null;        // Noon상 이후에도 정박 → 실제 출항 아님
   const keep = x => ({ ...s, dep: old.dep, arr: old.arr, prev: old.prev, legSrc: 'OBSERVED', ...x });
   if (s.cond === 'IN PORT') {
     if (!old) return s;
@@ -217,7 +260,9 @@ async function main() {
     const u = r.url();
     try {
       if (/LAST_SHIP_POSITION/i.test(u)) { const j = await r.json(); posRaw.push(...(Array.isArray(j) ? j : [j])); return; }
-      let m = u.match(/SUMMARY\/NOTICES\/([^/?]+)/i);
+      let m = u.match(/THIS_LEG_ROUTE\/NOON_REPORT\/([^/?]+)/i);
+      if (m) { (legRaw[m[1]] ||= {}).noon = await r.json(); return; }
+      m = u.match(/SUMMARY\/NOTICES\/([^/?]+)/i);
       if (m) { (legRaw[m[1]] ||= {}).notices = await r.json(); return; }
       m = u.match(/LAST\/DEPATURE\/([^/?]+)/i);
       if (m) (legRaw[m[1]] ||= {}).dep = await r.json();
@@ -242,16 +287,25 @@ async function main() {
         await rows.filter({ hasText: s.n }).first().click({ timeout: 5000 });
         await sleep(3500);
         Object.assign(s, parseBar(await barText(page)));
+        // Noon 카드(AIS 옆 탭) 열기 → 주요 이벤트 시각 응답 수신
+        const got = page.waitForResponse(r => /THIS_LEG_ROUTE\/NOON_REPORT\//i.test(r.url()), { timeout: 12000 }).catch(() => null);
+        await page.locator('.data-type-select:visible').filter({ hasText: /^\s*NOON\s*$/ }).first().click({ timeout: 5000 });
+        if (!(await got)) errors.push(`${s.n} Noon: 응답 없음`);
+        await sleep(800);
       } catch (e) { errors.push(`${s.n} 위치: ${e.message.split('\n')[0]}`); }
     }
   } finally { await browser.close(); }
 
-  const list = ships.map(s => applyLeg(aisBase({ ...s, ...(PART[s.n] || {}) }, fromPos(posRaw, s.n), (prev.ships || []).find(p => p.n === s.n)), legRaw[(PART[s.n] || {}).cs]))
+  const list = ships.map(s => {
+    const old = (prev.ships || []).find(p => p.n === s.n), raw = legRaw[(PART[s.n] || {}).cs] || {};
+    const noon = parseNoon(raw.noon) || (old && old.noon) || null;           // 응답 실패 시 직전 Noon 값 유지
+    return applyLeg(applyNoon(aisBase({ ...s, ...(PART[s.n] || {}) }, fromPos(posRaw, s.n), old), noon), raw);
+  })
     .map(s => observeLeg(s, (prev.ships || []).find(p => p.n === s.n)))
-    .map(s => { const a = ms(s.dep.t), b = ms(s.arr.t); return s.legSrc === 'OBSERVED' && s.eta && b > a ? { ...s, prog: Math.max(0, Math.min(99, Math.round((Date.now() - a) / (b - a) * 100))) } : s; });
+    .map(s => { const a = ms(s.dep.t), b = ms(s.arr.t); return (s.legSrc === 'OBSERVED' || s.legSrc === 'NOON') && s.eta && b > a ? { ...s, prog: Math.max(0, Math.min(99, Math.round((Date.now() - a) / (b - a) * 100))) } : s; });
   const asOf = list.map(s => s.posAt || s.upd).filter(Boolean).sort().pop() || null;
   const out = { schema: 1, src: SITE, tz: 'KST', asOf, ships: list, errors, checkedAt: new Date().toISOString() };
-  const sig = o => JSON.stringify((o.ships || []).map(s => [s.n, s.cond, s.dep?.t, s.arr?.t, s.arr?.p, s.spd, s.pos, s.posAt, s.posSrc, s.upd, s.next?.p, s.next?.t, s.eta]));
+  const sig = o => JSON.stringify((o.ships || []).map(s => [s.n, s.cond, s.dep?.t, s.arr?.t, s.arr?.p, s.arr?.ev, s.noon, s.spd, s.pos, s.posAt, s.posSrc, s.upd, s.next?.p, s.next?.t, s.eta]));
   const changed = sig(out) !== sig(prev);
   const HEARTBEAT = 25 * 60e3;
   const fresh = prev.checkedAt && Date.now() - Date.parse(prev.checkedAt) < HEARTBEAT;
